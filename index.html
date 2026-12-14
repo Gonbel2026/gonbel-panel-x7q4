@@ -1592,6 +1592,31 @@ body.pwa{background:#0A1220;}
 .ah-nav.abajo .sb-item .si{font-size:20px;margin:0;line-height:1;}
 .ah-nav.abajo .sb-item.active{background:rgba(59,142,255,.16);color:var(--blue);}
 body:has(.ah-nav.abajo) .page{padding-bottom:calc(90px + env(safe-area-inset-bottom));}
+/* ── Menú de 7 pilares (14/12/2026) ── */
+.ah-nav .ns{display:none;}
+.sb-item .badge.urg{background:var(--red);}
+.sb-item .badge.wa{background:#25D366;color:#04140a;}
+.nav-grupo-btn{cursor:pointer;}
+.nav-grupo-btn.abierto{color:var(--t1);background:rgba(255,255,255,.05);}
+.nav-menu{display:none;position:fixed;z-index:1200;min-width:240px;background:#0c1a2e;border:1px solid var(--brda);border-radius:14px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);}
+.nav-menu.on{display:block;animation:navIn .12s ease-out;}
+@keyframes navIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.nav-menu .sb-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;border:none;margin:0;white-space:nowrap;}
+.nav-menu .sb-item .si{font-size:17px;width:22px;text-align:center;margin:0;}
+.nav-menu .sb-item:hover{background:rgba(255,255,255,.05);color:var(--t1);}
+.nav-menu .sb-item.active{color:var(--blue);background:rgba(59,142,255,.12);}
+.nav-menu.abajo .sb-item{padding:15px 14px;font-size:15px;}
+.ah-nav.abajo{overflow-x:hidden !important;}
+.ah-nav.abajo .sb-item{flex:1 1 0 !important;min-width:0 !important;padding:0 1px !important;font-size:9.5px !important;position:relative;overflow:hidden;}
+.ah-nav.abajo .sb-item .badge{position:absolute;top:5px;left:calc(50% + 5px);margin:0;font-size:8.5px;padding:1px 5px;min-width:15px;}
+.ah-nav.abajo .nl{display:none;}
+.ah-nav.abajo .ns{display:inline;}
+.ah-nav.abajo .ah-acciones{display:none;}
+.ah-acciones.arriba{margin:0;padding:8px 10px;gap:6px;width:100%;box-sizing:border-box;background:rgba(7,17,32,.96);border-bottom:1px solid var(--brd);}
+.ah-acciones.arriba .gb-wrap{flex:1;min-width:0;}
+.ah-acciones.arriba .gb-in,.ah-acciones.arriba .gb-in:focus{width:100%;}
+.ah-acciones.arriba .btn{padding:0 10px;font-size:12px;height:34px;flex-shrink:0;}
+.ah-acciones.arriba .acc-txt{display:none;}
 body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));}
 
 /* === CENTRO DE CONEXIONES === */
@@ -1901,23 +1926,13 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
 
 <!-- NAVEGACIÓN -->
 <nav class="ah-nav">
-  <a class="sb-item" data-page="asistente" onclick="showPage('asistente',this)"><span class="si">🤖</span> Asistente <span class="badge" id="badge-asis" style="display:none">0</span></a>
-  <a class="sb-item active" data-page="control" onclick="showPage('control',this)"><span class="si">🎛</span> Centro de Control</a>
+  <a class="sb-item active" data-page="control" onclick="showPage('control',this)" title="Centro de Control: todo lo pendiente en un solo lugar"><span class="si">🎛</span> Control <span class="badge urg" id="badge-asis" style="display:none">0</span></a>
   <a class="sb-item" data-page="kanban" onclick="showPage('kanban',this)"><span class="si">📋</span> Tablero <span class="badge" id="badge-kanban">0</span></a>
-  <a class="sb-item" data-page="cotchina" onclick="showPage('cotchina',this)"><span class="si">🇨🇳</span> Cotizaciones China</a>
-  <div class="sb-sep"></div>
-  <a class="sb-item" data-page="financiero" onclick="abrirFinanzas('pedidos',this)"><span class="si">💰</span> Control Financiero</a>
-  <a class="sb-item" data-page="inventario" onclick="showPage('inventario',this)"><span class="si">📦</span> Inventario</a>
-  <a class="sb-item" data-page="mapasistema" onclick="showPage('mapasistema',this)"><span class="si">🗺</span> Mapa del sistema</a>
-  <a class="sb-item" data-page="contenido" onclick="showPage('contenido',this)"><span class="si">📣</span> Contenido</a>
-  <a class="sb-item" data-page="tiendaweb" onclick="showPage('tiendaweb',this)"><span class="si">🛒</span> Tienda web</a>
-  <div class="sb-sep"></div>
+  <a class="sb-item" data-page="whatsapp" onclick="showPage('whatsapp',this)"><span class="si">💬</span> WhatsApp <span class="badge wa" id="badge-wa" style="display:none">0</span></a>
+  <a class="sb-item" data-page="financiero" onclick="abrirFinanzas('pedidos',this)"><span class="si">💰</span> Finanzas</a>
+  <a class="sb-item nav-grupo-btn" data-grupo="ops" onclick="navMenu('ops',this,event)"><span class="si">📦</span> <span class="nl">Operaciones ▾</span><span class="ns">Operac.</span></a>
   <a class="sb-item" data-page="mapa" onclick="showPage('mapa',this)"><span class="si">🌎</span> Mapa</a>
-  <a class="sb-item" data-page="clientes" onclick="showPage('clientes',this)"><span class="si">👥</span> Clientes</a>
-  <a class="sb-item" data-page="proveedores" onclick="showPage('proveedores',this)"><span class="si">🏭</span> Proveedores</a>
-  <a class="sb-item" data-page="config" onclick="showPage('config',this)"><span class="si">⚙️</span> Configuración</a>
-  <a class="sb-item" data-page="whatsapp" onclick="showPage('whatsapp',this)"><span class="si">💬</span> WhatsApp</a>
-  <a class="sb-item" data-page="conexiones" onclick="showPage('conexiones',this)"><span class="si">🛰️</span> Conexiones</a>
+  <a class="sb-item nav-grupo-btn" data-grupo="mas" onclick="navMenu('mas',this,event)"><span class="si">⚙️</span> Más <span class="nl">▾</span></a>
   <div class="ah-acciones">
     <div class="gb-wrap">
       <input id="gb-input" class="gb-in" placeholder="🔍 Buscar pedido, cliente, pieza, chasis…" autocomplete="off"
@@ -1925,11 +1940,24 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
       <div id="gb-dd" class="gb-dd"></div>
     </div>
     <button class="btn btn-ghost dr-btn" onclick="drToggle(event)" title="Datos para copiar y mandar">📋</button>
-    <button class="btn btn-ghost" onclick="loadAll()">↻ Actualizar</button>
-    <button class="btn btn-primary" onclick="openNewOrder()">+ Nuevo Pedido</button>
+    <button class="btn btn-ghost" onclick="loadAll()" title="Actualizar">↻<span class="acc-txt"> Actualizar</span></button>
+    <button class="btn btn-primary" onclick="openNewOrder()">+ Nuevo<span class="acc-txt"> Pedido</span></button>
   </div>
   <div id="dr-panel" class="dr-panel"></div>
 </nav>
+<div class="nav-menu" id="nav-menu-ops" data-grupo="ops">
+  <a class="sb-item" data-page="cotchina" onclick="navIr('cotchina',this)"><span class="si">🇨🇳</span> Cotizaciones China</a>
+  <a class="sb-item" data-page="inventario" onclick="navIr('inventario',this)"><span class="si">📦</span> Inventario</a>
+  <a class="sb-item" data-page="clientes" onclick="navIr('clientes',this)"><span class="si">👥</span> Clientes</a>
+  <a class="sb-item" data-page="proveedores" onclick="navIr('proveedores',this)"><span class="si">🏭</span> Proveedores</a>
+</div>
+<div class="nav-menu" id="nav-menu-mas" data-grupo="mas">
+  <a class="sb-item" data-page="contenido" onclick="navIr('contenido',this)"><span class="si">📣</span> Contenido</a>
+  <a class="sb-item" data-page="tiendaweb" onclick="navIr('tiendaweb',this)"><span class="si">🛒</span> Tienda web</a>
+  <a class="sb-item" data-page="config" onclick="navIr('config',this)"><span class="si">⚙️</span> Configuración</a>
+  <a class="sb-item" data-page="conexiones" onclick="navIr('conexiones',this)"><span class="si">🛰️</span> Conexiones</a>
+  <a class="sb-item" data-page="mapasistema" onclick="navIr('mapasistema',this)"><span class="si">🗺</span> Mapa del sistema</a>
+</div>
 
 <!-- MAIN -->
 <main class="main">
@@ -1941,7 +1969,6 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
       <div id="vend-filtro" style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;"></div>
       <div id="canal-filtro" style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;"></div>
     </div>
-    <div id="mi-dia"></div>
     <div class="stats-row" id="stats-row" style="grid-template-columns:repeat(4,1fr);">
       <div class="stat s-blue"><span class="stat-icon">📥</span><div class="stat-val" id="stat-total">—</div><div class="stat-lbl">Pedidos activos</div></div>
       <div class="stat s-amber"><span class="stat-icon">🛒</span><div class="stat-val" id="stat-camino">—</div><div class="stat-lbl">En camino</div></div>
@@ -1967,7 +1994,90 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
 
   <!-- PAGE: FINANCIERO -->
   <!-- PAGE: CENTRO DE CONTROL -->
-  <div class="page" id="page-asistente">
+  
+  <div class="page active" id="page-control">
+    <div class="ml-msg-banner" id="ml-msg-banner" style="display:none;">
+      <div class="ml-msg-h">
+        <span class="ml-msg-pulse"></span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;">🔔 Mensajes nuevos en Mercado Livre</span>
+        <button type="button" class="btn btn-ghost" onclick="buscarMensajesML(true);buscarPreguntasML(true)" style="height:30px;">🔄 Revisar ahora</button>
+        <button type="button" onclick="document.getElementById('ml-msg-banner').style.display='none'" style="margin-left:auto;background:none;border:none;color:var(--t3);font-size:22px;line-height:1;cursor:pointer;padding:0 6px;" title="Cerrar aviso">&times;</button>
+      </div>
+      <div id="ml-msg-lista"></div>
+    </div>
+
+    
+
+<style>
+.cc2-kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
+.cc3-sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--brd);scroll-margin-top:70px}
+.cc3-sec b{font-family:'Space Grotesk',sans-serif;font-size:17px;color:#fff}
+.cc3-sec small{font-size:12.5px;color:var(--t3)}
+#ml-msg-banner{display:none!important} /* los mensajes de ML ya están en "Pendientes por plataforma" */
+#page-kanban .stat-notif{display:none!important} /* los avisos viven solo en el Centro de Control */
+#page-control .as-h{margin-bottom:12px}
+#page-control .as-bot{width:40px;height:40px;border-radius:12px}
+#page-control .as-h b{font-size:17px}
+.cc2-k{background:var(--bg2);border:1px solid var(--brd);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.15s;min-width:0}
+.cc2-k:hover{border-color:var(--brda);transform:translateY(-1px)}
+.cc2-k .l{font-size:11.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc2-k .v{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;color:#fff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc2-k .s{font-size:11.5px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc2-k.meta{grid-column:span 2;background:linear-gradient(135deg,rgba(59,142,255,.16),rgba(0,198,255,.05));border-color:rgba(59,142,255,.35)}
+.cc2-bar{height:7px;border-radius:9px;background:var(--bg4);margin-top:8px;overflow:hidden}
+.cc2-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#3b8eff,#22d97a)}
+.cc2-k.dec .v{color:var(--red)}
+.cc2-tabs{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.cc2-tab{border:1px solid var(--brd);background:var(--bg2);color:var(--t2);border-radius:11px;padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer}
+.cc2-tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cc2-tab .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.14);font-size:11.5px}
+.cc2-hide{display:none!important}
+.cc-cols.cc2-one{grid-template-columns:1fr!important}
+.cc-cols.cc2-one .cc-col-tt{display:none}
+@media(max-width:900px){.cc2-kpis{grid-template-columns:repeat(2,1fr)}.cc2-k.meta{grid-column:span 2}}
+</style>
+<div class="cc2-kpis" id="cc2-kpis">
+  <div class="cc2-k meta" onclick="ccVerLista('activos')"><div class="l">🎯 Vendido esta semana · meta Gs 100.000.000</div><div class="v" id="cc2-sem">—</div><div class="cc2-bar"><i id="cc2-sem-bar" style="width:0%"></i></div><div class="s" id="cc2-sem-s"></div></div>
+  <div class="cc2-k solo-admin" onclick="showPage('financiero',document.querySelector('.sb-item[data-page=financiero]'))"><div class="l">💰 Caja</div><div class="v" id="cc2-caja">—</div><div class="s">bancos + efectivo</div></div>
+  <div class="cc2-k" onclick="ccVerLista('acobrar')"><div class="l">💵 Por cobrar</div><div class="v" id="cc2-cobrar">—</div><div class="s" id="cc2-cobrar-s"></div></div>
+  <div class="cc2-k" onclick="ccVerLista('activos')"><div class="l">📋 Activos</div><div class="v" id="cc2-act">—</div><div class="s" id="cc2-act-s"></div></div>
+  <div class="cc2-k" onclick="showPage('mapa',document.querySelector('.ah-nav [data-page=mapa]'))" title="Ver en el mapa"><div class="l">🚚 En camino</div><div class="v" id="cc2-camino">—</div><div class="s">ver en el mapa 🌎</div></div>
+  <div class="cc2-k dec" onclick="document.getElementById('cc-urgente').scrollIntoView({behavior:'smooth',block:'start'})"><div class="l">🚨 Urgentes hoy</div><div class="v" id="cc2-dec">—</div><div class="s">rojos para resolver</div></div>
+</div>
+
+
+<div class="cc3-sec" id="cc-urgente"><b>🚨 1 · Urgente</b><small>reclamos, demoras, devoluciones, WhatsApp y Mercado Livre sin responder</small></div>
+<div id="wa-atencion-banner" style="display:none;border:1px solid var(--red);border-radius:14px;padding:15px 17px;margin-bottom:16px;background:rgba(239,68,68,.08);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;flex-wrap:wrap;">
+        <span style="font-size:17px;">💬</span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;">WhatsApp</span>
+        <span id="wa-atencion-contador" style="font-size:12px;color:var(--t3);"></span>
+        <button type="button" onclick="document.getElementById('wa-atencion-banner').style.display='none'" style="margin-left:auto;background:none;border:none;color:var(--t3);font-size:22px;line-height:1;cursor:pointer;padding:0 6px;" title="Cerrar aviso">&times;</button>
+      </div>
+      <div id="wa-atencion-lista"></div>
+    </div>
+<div id="dev-banner" style="display:none;border:1px solid var(--red);border-radius:14px;padding:15px 17px;margin-bottom:16px;background:rgba(239,68,68,.08);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;flex-wrap:wrap;">
+        <span style="font-size:17px;">↩️</span>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;">Devoluciones por enviar</span>
+        <span id="dev-contador" style="font-size:12px;color:var(--t3);"></span>
+        <button type="button" onclick="document.getElementById('dev-banner').style.display='none'" style="margin-left:auto;background:none;border:none;color:var(--t3);font-size:22px;line-height:1;cursor:pointer;padding:0 6px;" title="Cerrar aviso">&times;</button>
+      </div>
+      <div id="dev-lista"></div>
+    </div>
+<div class="cc-panel" id="avisos-box">
+          <div class="cc-panel-h" onclick="ccPanelToggle('avisos')">
+            <div class="cc-panel-ic" style="background:rgba(245,166,35,.16);color:var(--amber);">⚠️</div>
+            <div class="cc-panel-tt">
+              <b>Avisos</b>
+              <span>Compras canceladas, demoras, reclamos y reembolsos por pedido</span>
+            </div>
+            <div class="cc-panel-n" id="avisos-n" style="color:var(--amber);">0</div>
+            <span class="cc-panel-fl" id="avisos-fl">▾</span>
+          </div>
+          <div class="cc-panel-body" id="avisos-lista"></div>
+        </div>
+
     <style>
     .as-h{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
     .as-bot{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#3b8eff,#00c6ff);display:grid;place-items:center;box-shadow:0 10px 30px rgba(59,142,255,.35);flex-shrink:0}
@@ -2015,68 +2125,13 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     </style>
     <div class="as-h">
       <div class="as-bot"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5M2 13v2M22 13v2"/><circle cx="12" cy="3.5" r="1" fill="#fff"/></svg></div>
-      <div><b>Asistente Gonbel</b><small>Todo lo que hay que resolver, ordenado por plataforma</small></div>
+      <div><b>Pendientes por plataforma</b><small>Mercado Livre, eBay, China, pedidos y tienda — lo rojo primero</small></div>
       <div class="as-upd"><span id="as-upd-t"></span><button type="button" class="btn btn-ghost" id="as-upd-b" onclick="jvActualizarTodo()" style="height:34px">🔄 Actualizar</button><button type="button" class="btn btn-ghost" style="height:34px" onclick="jvReglas()">⚙️ Reglas</button></div>
     </div>
     <div class="as-tiles" id="as-tiles"></div>
     <div class="as-panel" id="as-panel"><div class="as-vacio">Cargando…</div></div>
-  </div>
-  <div class="page active" id="page-control">
-    <div class="ml-msg-banner" id="ml-msg-banner" style="display:none;">
-      <div class="ml-msg-h">
-        <span class="ml-msg-pulse"></span>
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;">🔔 Mensajes nuevos en Mercado Livre</span>
-        <button type="button" class="btn btn-ghost" onclick="buscarMensajesML(true);buscarPreguntasML(true)" style="height:30px;">🔄 Revisar ahora</button>
-        <button type="button" onclick="document.getElementById('ml-msg-banner').style.display='none'" style="margin-left:auto;background:none;border:none;color:var(--t3);font-size:22px;line-height:1;cursor:pointer;padding:0 6px;" title="Cerrar aviso">&times;</button>
-      </div>
-      <div id="ml-msg-lista"></div>
-    </div>
-
-    <div id="wa-atencion-banner" style="display:none;border:1px solid var(--red);border-radius:14px;padding:15px 17px;margin-bottom:16px;background:rgba(239,68,68,.08);">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;flex-wrap:wrap;">
-        <span style="font-size:17px;">💬</span>
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;">WhatsApp</span>
-        <span id="wa-atencion-contador" style="font-size:12px;color:var(--t3);"></span>
-        <button type="button" onclick="document.getElementById('wa-atencion-banner').style.display='none'" style="margin-left:auto;background:none;border:none;color:var(--t3);font-size:22px;line-height:1;cursor:pointer;padding:0 6px;" title="Cerrar aviso">&times;</button>
-      </div>
-      <div id="wa-atencion-lista"></div>
-    </div>
-
-<style>
-.cc2-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
-.cc2-k{background:var(--bg2);border:1px solid var(--brd);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.15s;min-width:0}
-.cc2-k:hover{border-color:var(--brda);transform:translateY(-1px)}
-.cc2-k .l{font-size:11.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cc2-k .v{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;color:#fff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cc2-k .s{font-size:11.5px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cc2-k.meta{grid-column:span 2;background:linear-gradient(135deg,rgba(59,142,255,.16),rgba(0,198,255,.05));border-color:rgba(59,142,255,.35)}
-.cc2-bar{height:7px;border-radius:9px;background:var(--bg4);margin-top:8px;overflow:hidden}
-.cc2-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#3b8eff,#22d97a)}
-.cc2-k.dec .v{color:var(--red)}
-.cc2-tabs{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
-.cc2-tab{border:1px solid var(--brd);background:var(--bg2);color:var(--t2);border-radius:11px;padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer}
-.cc2-tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.cc2-tab .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.14);font-size:11.5px}
-.cc2-hide{display:none!important}
-.cc-cols.cc2-one{grid-template-columns:1fr!important}
-.cc-cols.cc2-one .cc-col-tt{display:none}
-@media(max-width:900px){.cc2-kpis{grid-template-columns:repeat(2,1fr)}.cc2-k.meta{grid-column:span 2}}
-</style>
-<div class="cc2-kpis" id="cc2-kpis">
-  <div class="cc2-k meta" onclick="ccVerLista('activos')"><div class="l">🎯 Vendido esta semana · meta Gs 100.000.000</div><div class="v" id="cc2-sem">—</div><div class="cc2-bar"><i id="cc2-sem-bar" style="width:0%"></i></div><div class="s" id="cc2-sem-s"></div></div>
-  <div class="cc2-k solo-admin" onclick="showPage('financiero',document.querySelector('.sb-item[data-page=financiero]'))"><div class="l">💰 Caja</div><div class="v" id="cc2-caja">—</div><div class="s">bancos + efectivo</div></div>
-  <div class="cc2-k" onclick="ccVerLista('acobrar')"><div class="l">💵 Por cobrar</div><div class="v" id="cc2-cobrar">—</div><div class="s" id="cc2-cobrar-s"></div></div>
-  <div class="cc2-k" onclick="ccVerLista('activos')"><div class="l">📋 Activos</div><div class="v" id="cc2-act">—</div><div class="s" id="cc2-act-s"></div></div>
-  <div class="cc2-k dec" onclick="showPage('asistente',document.querySelector('[data-page=asistente]'))"><div class="l">⚠️ Decidir hoy</div><div class="v" id="cc2-dec">—</div><div class="s">rojos y dudas</div></div>
-</div>
-<div class="cc2-tabs" id="cc2-tabs">
-  <button type="button" class="cc2-tab" data-t="ml" onclick="cc2Tab('ml')">🇧🇷 Mercado Livre<span class="n" id="cc2-n-ml"></span></button>
-  <button type="button" class="cc2-tab" data-t="ext" onclick="cc2Tab('ext')">🌎 China · eBay<span class="n" id="cc2-n-ext"></span></button>
-  <button type="button" class="cc2-tab" data-t="din" onclick="cc2Tab('din')">💵 Dinero y avisos<span class="n" id="cc2-n-din"></span></button>
-  <button type="button" class="cc2-tab" data-t="eq" onclick="cc2Tab('eq')">📌 Equipo<span class="n" id="cc2-n-eq"></span></button>
-  <button type="button" class="cc2-tab" data-t="todo" onclick="cc2Tab('todo')">Todo</button>
-</div>
-        <div class="as-strip" onclick="showPage('asistente',document.querySelector('[data-page=asistente]'))"><span style="font-size:22px">🤖</span><div><b>Asistente Gonbel</b><br><span id="as-strip-t">Cargando…</span></div><span style="margin-left:auto;color:var(--blue);font-weight:600;font-size:13px">Abrir →</span></div>
+  
+<div class="cc3-sec"><b>📦 2 · Operación del día</b><small>paquetes en Foz para cruzar, listos en el local para enviar, falta comprar</small></div>
     <div class="stats-row" id="cc-stats-old" style="display:none;grid-template-columns:repeat(4,1fr) auto;">
       <div class="stat s-blue cc-clic" onclick="ccVerLista('activos')"><span class="stat-icon">📋</span><div class="stat-val" id="cc-activos">—</div><div class="stat-lbl">Pedidos activos</div></div>
       <div class="stat s-cyan cc-clic" onclick="ccVerLista('encamino')"><span class="stat-icon">🚚</span><div class="stat-val" id="cc-encamino">—</div><div class="stat-lbl">En camino</div></div>
@@ -2132,19 +2187,11 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
       <div id="coord-lista"></div>
     </div>
 
-    <div id="dev-banner" style="display:none;border:1px solid var(--red);border-radius:14px;padding:15px 17px;margin-bottom:16px;background:rgba(239,68,68,.08);">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;flex-wrap:wrap;">
-        <span style="font-size:17px;">↩️</span>
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;">Devoluciones por enviar</span>
-        <span id="dev-contador" style="font-size:12px;color:var(--t3);"></span>
-        <button type="button" onclick="document.getElementById('dev-banner').style.display='none'" style="margin-left:auto;background:none;border:none;color:var(--t3);font-size:22px;line-height:1;cursor:pointer;padding:0 6px;" title="Cerrar aviso">&times;</button>
-      </div>
-      <div id="dev-lista"></div>
-    </div>
+    
 
     <div class="cc-cols" id="cc-cols">
       <div class="cc-col">
-        <div class="cc-col-tt">OPERACIÓN</div>
+        <div class="cc-col-tt">📦 OPERACIÓN</div>
 
         <div class="cc-panel" id="foz-box" style="display:none;">
           <div class="cc-panel-h" onclick="ccPanelToggle('foz')">
@@ -2220,20 +2267,9 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
       </div>
 
       <div class="cc-col">
-        <div class="cc-col-tt">DINERO Y PENDIENTES</div>
+        <div class="cc-col-tt">📌 3 · SEGUIMIENTO, COBROS Y TAREAS</div>
 
-        <div class="cc-panel" id="avisos-box">
-          <div class="cc-panel-h" onclick="ccPanelToggle('avisos')">
-            <div class="cc-panel-ic" style="background:rgba(245,166,35,.16);color:var(--amber);">⚠️</div>
-            <div class="cc-panel-tt">
-              <b>Avisos</b>
-              <span>Compras canceladas, demoras, reclamos y reembolsos por pedido</span>
-            </div>
-            <div class="cc-panel-n" id="avisos-n" style="color:var(--amber);">0</div>
-            <span class="cc-panel-fl" id="avisos-fl">▾</span>
-          </div>
-          <div class="cc-panel-body" id="avisos-lista"></div>
-        </div>
+        
 
         <div class="cc-panel" id="presu-box">
           <div class="cc-panel-h" onclick="ccPanelToggle('presu')">
@@ -3297,24 +3333,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     </div>
   </div>
 
-  <!-- PAGE: PROVEEDORES -->
-  <div class="page" id="page-proveedores">
-    <div class="pv-h">
-      <input class="pv-buscar" id="pv-buscar" placeholder="🔍 Buscar por nombre, plataforma, pieza o cliente…" oninput="pintarProveedores()">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-ghost" onclick="importarProveedores()">⬇ Importar de Mercado Livre</button>
-        <button class="btn btn-primary" onclick="nuevoProveedorManual()">+ Nuevo</button>
-      </div>
-    </div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px;">
-      <button class="mg-b" id="pvf-todos" onclick="pvFiltro('todos')">Todos</button>
-      <button class="mg-b" id="pvf-fav" onclick="pvFiltro('fav')">⭐ Favoritos</button>
-      <button class="mg-b" id="pvf-rec" onclick="pvFiltro('rec')">🔁 Recurrentes</button>
-      <button class="mg-b" id="pvf-ml" onclick="pvFiltro('ml')">Mercado Livre</button>
-      <button class="mg-b" id="pvf-man" onclick="pvFiltro('man')">Manuales</button>
-    </div>
-    <div class="pv-grid" id="pv-grid"></div>
-  </div>
+  
 
 </main>
 </div>
@@ -4152,7 +4171,7 @@ function arrancarAutoRefresco(){
     cargarAlertas();
     try{ if(document.getElementById('page-mapa').classList.contains('active')) pintarMapa(); }catch(e){}
     // Asistente: que no quede con avisos viejos (antes solo se calculaba al entrar)
-    try{ const pa = document.getElementById('page-asistente'); if(pa && pa.classList.contains('active')) jvCargar(false); }catch(e){}
+    try{ const pa = document.getElementById('page-control'); if(pa && pa.classList.contains('active')) jvCargar(false); }catch(e){}
   }, 180000);
   mlTimer = setInterval(()=>{ if(!document.hidden && mlConectado) mlSync(false); }, 600000);
   document.addEventListener('visibilitychange', ()=>{
@@ -11305,7 +11324,61 @@ document.addEventListener('click', e=>{
 });
 
 // ── PAGE NAV ──
+// ══════ Menú de 7 pilares con desplegables (14/12/2026) ══════
+function navMenu(g, btn, ev){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const m = document.getElementById('nav-menu-'+g); if(!m) return;
+  const abierto = m.classList.contains('on');
+  navCerrar();
+  if(abierto) return;
+  if(m.parentNode !== document.body) document.body.appendChild(m);
+  const r = btn.getBoundingClientRect();
+  const abajo = !!btn.closest('.ah-nav.abajo');
+  m.classList.toggle('abajo', abajo);
+  if(abajo){
+    m.style.left = '8px'; m.style.right = '8px'; m.style.top = 'auto';
+    m.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+  } else {
+    m.style.right = 'auto'; m.style.bottom = 'auto';
+    m.style.top = (r.bottom + 6) + 'px';
+    m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 260)) + 'px';
+  }
+  m.classList.add('on'); btn.classList.add('abierto');
+}
+function navCerrar(){
+  document.querySelectorAll('.nav-menu.on').forEach(m=>m.classList.remove('on'));
+  document.querySelectorAll('.nav-grupo-btn.abierto').forEach(b=>b.classList.remove('abierto'));
+}
+function navIr(id, el){ navCerrar(); showPage(id, el); }
+function navMarcarGrupo(id){
+  document.querySelectorAll('.nav-grupo-btn').forEach(b=>b.classList.remove('active'));
+  const it = document.querySelector('.nav-menu [data-page="'+id+'"]');
+  if(!it) return;
+  const b = document.querySelector('.nav-grupo-btn[data-grupo="'+it.closest('.nav-menu').dataset.grupo+'"]');
+  if(b) b.classList.add('active');
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.nav-menu') && !e.target.closest('.nav-grupo-btn')) navCerrar(); });
+window.addEventListener('resize', ()=>{ try { navCerrar(); } catch(e){} });
+// Badge de WhatsApp en el menú: chats con mensajes sin leer
+async function navBadgeWA(){
+  try {
+    const r = await sbFetch('/rest/v1/wa_hilos?no_leidos=gt.0&descartada=is.false&select=no_leidos&limit=500');
+    navPonerBadgeWA((r||[]).reduce((t,h)=>t+(h.no_leidos||0),0));
+  } catch(e){}
+}
+function navPonerBadgeWA(n){
+  const b = document.getElementById('badge-wa'); if(!b) return;
+  b.textContent = n > 99 ? '99+' : n; b.style.display = n > 0 ? '' : 'none';
+}
+setTimeout(navBadgeWA, 6000);
+setInterval(navBadgeWA, 60000);
+
 function showPage(id, el){
+  try { navCerrar(); } catch(e){}
+  if(id==='asistente'){ // el Asistente se unificó dentro del Centro de Control (14/12/2026)
+    id = 'control'; el = document.querySelector('.ah-nav [data-page="control"]');
+    setTimeout(()=>{ const u = document.getElementById('cc-urgente'); if(u) u.scrollIntoView({behavior:'smooth', block:'start'}); }, 150);
+  }
   if((id==='mapasistema'||id==='conexiones'||id==='config') && currentUser && currentUser.role!=='admin' && currentUser.role!=='finanzas'){ showToast('Esa secci\u00f3n es solo del administrador','error'); return; }
   if(id==='catalogo') setTimeout(()=>{ try{ cargarCatalogo(); }catch(e){} }, 50);
   if(id==='mapa') setTimeout(()=>{ try{ pintarMapa(); }catch(e){} }, 60);
@@ -11316,13 +11389,14 @@ function showPage(id, el){
   document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   if(el) el.classList.add('active');
+  try { navMarcarGrupo(id); } catch(e){}
   const titles = {control:'Centro de <span>Control</span>',kanban:'Tablero <span>Kanban</span>',financiero:'Control <span>Financiero</span>',finanalisis:'Control <span>Financiero</span>',fincaja:'Control <span>Financiero</span>',clientes:'Base de <span>Clientes</span>',proveedores:'<span>Proveedores</span>',config:'<span>Configuración</span>',mapa:'Mapa <span>Mundial</span>',catalogo:'Base de <span>Precios</span>',inventario:'<span>Inventario</span>',mapasistema:'Mapa del <span>sistema</span>',contenido:'<span>Contenido</span> · Instagram',tiendaweb:'Tienda <span>web</span>',asistente:'Asistente <span>Gonbel</span>',cotchina:'Cotizaciones <span>China</span>'};
   const pt = document.getElementById('page-title'); if(pt) pt.innerHTML = titles[id]||id;
   if(id==='control') renderControl();
   if(id==='gonbelfin') renderGonbelFin();
   if(id==='financiero'){ fpSimple(); try { renderGonbelFin(); } catch(e){} }
   if(id==='clientes') renderClientes();
-  if(id==='proveedores') renderProveedores();
+  if(id==='proveedores'){ try { renderProveedores(); } catch(e){} try { pvCargar(); } catch(e){} }
   if(id==='inventario') invCargar();
   if(id==='cotchina') ccCargar();
   if(id==='mapasistema') msPintar();
@@ -11584,7 +11658,8 @@ function jvAlertasPedidos(){
   const out = [];
   const nom = o => (o.numero_pedido || o.numero || ('#'+o.id)) + ' · ' + (o.cliente_nombre || 'sin cliente');
   const veh = o => [o.marca, o.modelo, o['año']].filter(Boolean).join(' ');
-  const add = (o, x) => { const clave = 'calc:'+x.k+':'+o.id; if(!jvEstaOculto(clave)) out.push(Object.assign({_calc:true, _clave:clave, order_id:o.id, plataforma:'sistema', estado:'pendiente'}, x)); };
+  // apr = "Falta comprar", sal = "Pendiente de cobro", lis = "Falta enviar": ya tienen su panel propio
+  const add = (o, x) => { if(['apr','sal','lis'].includes(x.k)) return; const clave = 'calc:'+x.k+':'+o.id; if(!jvEstaOculto(clave)) out.push(Object.assign({_calc:true, _clave:clave, order_id:o.id, plataforma:'sistema', estado:'pendiente'}, x)); };
   // Piezas reales del pedido (sin las filas de título/precio tipo "PRESUPUESTO AUDI A7" o "VALOR")
   const piezasReales = o => { let it = []; try { it = JSON.parse(o.piezas_items||'[]')||[]; } catch(e){} return it.filter(x=> x && !/^\s*(valor|presupuesto|total|subtotal|mano de obra)\b/i.test(x.d||'')); };
   const comprada = x => !!x.c || parseFloat(x.cb)>0 || parseFloat(x.cbrl)>0 || parseFloat(x.cr)>0 || !!x.nc;
@@ -11666,8 +11741,8 @@ function jvPintar(){
   // contador general (menú y franja del Centro de Control)
   const pendTot = todas.filter(a=>a.estado==='pendiente').length;
   const rojos = todas.filter(a=>a.estado==='pendiente' && a.prioridad==='rojo').length;
-  const bd = document.getElementById('badge-asis'); if(bd){ bd.textContent = pendTot; bd.style.display = pendTot ? '' : 'none'; }
-  const st = document.getElementById('as-strip-t'); if(st) st.innerHTML = pendTot ? ('<b style="color:var(--red)">'+rojos+'</b> para hoy · '+(pendTot-rojos)+' para vigilar') : 'Todo en orden ✅';
+  const bd = document.getElementById('badge-asis'); if(bd){ bd.textContent = rojos; bd.style.display = rojos ? '' : 'none'; bd.title = rojos + ' urgentes · ' + (pendTot-rojos) + ' para vigilar'; }
+  const kd = document.getElementById('cc2-dec'); if(kd) kd.textContent = rojos;
   const tiles = document.getElementById('as-tiles'); if(!tiles) return;
   if(!jvSel){ // abre la plataforma con más cosas urgentes
     let mejor = 'ebay', pts = -1;
@@ -11810,7 +11885,7 @@ async function jvCambiarNivel(tipo, nivel){
   try { await sbFetch('/rest/v1/centro_reglas?tipo=eq.'+encodeURIComponent(tipo), 'PATCH', {nivel, aprobaciones_ok:0, updated_at:new Date().toISOString()}); const r = jvReglasData.find(x=>x.tipo===tipo); if(r){ r.nivel = nivel; r.aprobaciones_ok = 0; } showToast('Regla actualizada: ' + JV_NIV[nivel], 'success'); jvReglas(); }
   catch(e){ showToast('No se pudo cambiar la regla','error'); }
 }
-setInterval(()=>{ try { if(document.getElementById('page-asistente').classList.contains('active') || !window._jvIni2){ window._jvIni2 = 1; jvCargar(false); } } catch(e){} }, 60000);
+setInterval(()=>{ try { if(document.getElementById('page-control').classList.contains('active') || !window._jvIni2){ window._jvIni2 = 1; jvCargar(false); } } catch(e){} }, 60000);
 
 // ══════ TIENDA WEB (administración) ══════
 // Productos con variantes, combos y compatibilidad por generación; vehículos; pedidos que entran desde la tienda.
@@ -12040,7 +12115,9 @@ const MS_FASES = [
       'Avisos de Mercado Livre y preguntas',
       'Devoluciones con fecha l\u00edmite y sem\u00e1foro',
       'Bot\u00f3n \uD83D\uDCE4 por pieza para marcar enviado sin abrir el pedido',
-      'Lo disponible para retirar sale de en camino y pasa al panel de Foz'
+      'Lo disponible para retirar sale de en camino y pasa al panel de Foz',
+      'NUEVO 14/12/2026 \u2014 Centro de Control \u00FAnico: absorbe el Asistente (pendientes por plataforma) y saca \"Mi d\u00EDa\" y los avisos del Tablero. Orden: KPIs (vendido/meta, caja, por cobrar, activos, en camino \u2192 mapa, urgentes) \u2192 1 Urgente \u2192 2 Operaci\u00F3n del d\u00EDa \u2192 3 Seguimiento, cobros y tareas. Lo que tiene panel propio (falta comprar, cobro, falta enviar) no se repite en el Asistente',
+      'Men\u00FA de 7 pilares: Control, Tablero, WhatsApp, Finanzas, Operaciones \u25BE (China, Inventario, Clientes, Proveedores), Mapa, M\u00E1s \u25BE (Contenido, Tienda web, Configuraci\u00F3n, Conexiones, Mapa del sistema). En el celular: 7 botones fijos abajo y el buscador arriba'
     ]},
     {i:'\uD83D\uDCB0', n:'Control Financiero', e:'activo', p:90, d:[
       'Pedidos, Empresa y An\u00e1lisis en un solo men\u00fa',
@@ -14754,7 +14831,7 @@ async function cc2Pintar(){
   $('cc2-cobrar').textContent = 'Gs ' + fmtNum(cg.totalACobrar||0); $('cc2-cobrar-s').textContent = (cg.pendientes||[]).length + ' pedidos';
   const act = orders.filter(o=>ACTIVOS.includes(o.estado));
   $('cc2-act').textContent = act.length; $('cc2-act-s').textContent = act.filter(o=>o.estado==='comprado').length + ' en camino · ' + act.filter(o=>o.estado==='aprobado').length + ' a comprar';
-  try { const r = await sbFetch('/rest/v1/centro_alertas?estado=eq.pendiente&or=(prioridad.eq.rojo,tipo.eq.duda)&select=id&limit=200'); $('cc2-dec').textContent = (r||[]).length; } catch(e){}
+  if($('cc2-camino')) $('cc2-camino').textContent = orders.filter(o=>o.estado==='comprado' && !o.archivado).length;
   try {
     if(!CJ_BILL || !CJ_BILL.length){ const [b,m] = await Promise.all([sbFetch('/rest/v1/fin_billeteras?order=orden.asc&limit=100'), sbFetch('/rest/v1/fin_movimientos?order=fecha.desc,id.desc&limit=1000')]); CJ_BILL=b||[]; CJ_MOV=m||[]; }
     const caja = CJ_BILL.filter(b=>b.activa!==false && b.tipo!=='tarjeta').reduce((s,b)=>s+cjEnGs(cjSaldo(b.id), b.moneda),0);
@@ -14764,8 +14841,7 @@ async function cc2Pintar(){
     const n = {ml: cc2Num('foz-num')+cc2Num('enlocal-n')+cc2Num('fc-n'), ext: cc2Num('ext-num'), din: cc2Num('avisos-n'), eq: cc2Num('presu-n')+cc2Num('tareas-n')};
     Object.keys(n).forEach(k=>{ const el=$('cc2-n-'+k); if(el){ el.textContent = n[k]||''; el.style.display = n[k]?'':'none'; } });
   }, 2500);
-  let t='ml'; try{ t = localStorage.getItem('cc2tab') || 'ml'; }catch(e){}
-  cc2Tab(t);
+  cc2Tab('todo'); // Centro de Control único: todo a la vista, ordenado por prioridad
 }
 
 function renderControl(){
@@ -16396,6 +16472,7 @@ setInterval(revisarRecordatorios, 60000);
 
 function renderProveedores(){
   const grid = document.getElementById('prov-grid');
+  if(!grid) return;
   const provs = [...new Set(orders.flatMap(o=>[o.proveedor1,o.proveedor2]).filter(Boolean))];
   if(provs.length===0){
     grid.innerHTML = '<div class="empty"><div class="e-icon">🏭</div><p>Sin proveedores registrados aún</p></div>';
@@ -21276,6 +21353,7 @@ function waActualizarContador(){
   var total = waHilos.reduce(function(s,h){return s+(h.no_leidos||0);},0);
   var el = document.getElementById('wa-total-nl');
   if(el) el.innerHTML = total>0 ? '<span class="wa-badge-nl">'+total+'</span>' : '';
+  try { navPonerBadgeWA(total); } catch(e){}
 }
 
 function waIniciales(nombre, waId){
@@ -22878,12 +22956,24 @@ loadDivisas();
   const marca = document.createComment('ah-nav');
   padre.insertBefore(marca, nav);
   let afuera = false;
+  const acc = nav.querySelector('.ah-acciones');
+  const accMarca = document.createComment('ah-acciones');
+  if(acc) acc.parentNode.insertBefore(accMarca, acc);
 
   function ubicar(){
     const chico = window.matchMedia('(max-width: 640px)').matches ||
                   (comoApp && window.innerWidth <= 900);
-    if(chico && !afuera){ document.body.appendChild(nav); nav.classList.add('abajo'); afuera = true; }
-    else if(!chico && afuera){ marca.parentNode.insertBefore(nav, marca.nextSibling); nav.classList.remove('abajo'); afuera = false; }
+    if(chico && !afuera){
+      document.body.appendChild(nav); nav.classList.add('abajo'); afuera = true;
+      // El buscador y "+ Nuevo Pedido" pasan a una fila arriba: la barra de abajo queda solo con los 7 botones
+      const main = document.querySelector('main.main');
+      if(acc && main){ main.parentNode.insertBefore(acc, main); acc.classList.add('arriba'); }
+    }
+    else if(!chico && afuera){
+      marca.parentNode.insertBefore(nav, marca.nextSibling); nav.classList.remove('abajo'); afuera = false;
+      if(acc){ accMarca.parentNode.insertBefore(acc, accMarca.nextSibling); acc.classList.remove('arriba'); }
+    }
+    try { navCerrar(); } catch(e){}
   }
   ubicar();
   window.addEventListener('resize', ubicar);
