@@ -16232,7 +16232,16 @@ function _notifIr(i){
 // ══════ PRESUPUESTOS SIN RESPUESTA (pedido por Lucas 17/11) ══════
 // Presupuesto enviado hace 2+ días sin respuesta → aparece acá con WhatsApp y mensaje ya armado.
 // Al tocar WhatsApp queda anotado el seguimiento: vuelve a aparecer a los 3 días con un 2º mensaje; después de 2 seguimientos se oculta.
-const PS_DIAS = 2, PS_MAX_DIAS = 20, PS_REPITE = 3;
+const PS_DIAS = 2, PS_MAX_DIAS_REPUESTO = 2, PS_MAX_DIAS_MOD = 30, PS_REPITE = 3;
+// 14/12/2026: accesorios/modificación (pantalla CarPlay, body kit, etc.) deciden más despacio,
+// así que esos quedan visibles en Seguimientos hasta 1 mes. Repuestos comunes: solo 2 días
+// (si ya pasaron 2 días sin trabajarlo, se saca de la lista para no acumular viejos).
+// Detección por palabra clave en el título/piezas — si falla algún caso, avisar para sumar la palabra.
+const PS_PALABRAS_MOD = ['carplay','pantalla multimedia','pantalla android','body kit','bodykit','kit de carrocer','spoiler','aler\u00f3n','aleron','veloc\u00edmetro digital','velocimetro digital','llanta','rin ','rines','luces led','luz led','envolvente','tuning','escape deportivo','vinilo','sticker','c\u00e1mara de reversa','camara de reversa'];
+function psEsModificacion(o){
+  const txt = (String(o.titulo||'')+' '+String(o.piezas_items||'')).toLowerCase();
+  return PS_PALABRAS_MOD.some(function(p){ return txt.indexOf(p)>=0; });
+}
 let PS_FILTRO = '';
 try { PS_FILTRO = localStorage.getItem('gonbel_ps_filtro') || ''; } catch(e){}
 function psEnviado(o){ return o.presupuesto_enviado_en || o.created_at || null; }
@@ -16246,7 +16255,8 @@ function psPendiente(o){
   }
   if(o.estado !== 'presupuesto-enviado') return false;
   const d = psDias(psEnviado(o));
-  if(d < PS_DIAS || d > PS_MAX_DIAS) return false;
+  const max = psEsModificacion(o) ? PS_MAX_DIAS_MOD : PS_MAX_DIAS_REPUESTO;
+  if(d < PS_DIAS || d > max) return false;
   if(new Date(psEnviado(o)).getTime() < AV_DESDE) return false;
   const n = parseInt(o.seguimiento_n)||0;
   if(n >= 2) return false;
@@ -16455,7 +16465,7 @@ function miDiaPintar(){
   if(!P){ box.innerHTML = ''; return; }
   const mios = (orders||[]).filter(o => !o.archivado && o.vendedor === P);
   const cnt = e => mios.filter(o=>o.estado===e).length;
-  const presAbiertos = mios.filter(o=>o.estado==='presupuesto-enviado' && psDias(psEnviado(o)) <= PS_MAX_DIAS).length;
+  const presAbiertos = mios.filter(o=>o.estado==='presupuesto-enviado' && psDias(psEnviado(o)) <= (psEsModificacion(o)?PS_MAX_DIAS_MOD:PS_MAX_DIAS_REPUESTO)).length;
   const mes = new Date().toISOString().slice(0,7);
   const ventasMes = mios.filter(o=>['aprobado','comprado','listo-envio','entregado'].includes(o.estado) && cmFechaVenta(o).slice(0,7)===mes);
   const vendido = ventasMes.reduce((s,o)=>s+(parseFloat(o.precio_venta)||0),0);
@@ -21519,18 +21529,47 @@ function waEsperaTxt(h){
   return '<span class="wa-espera'+(m>=60?' rojo':'')+'">⏱ '+t+' esperando</span>';
 }
 function waNivelDe(h){ return h.nivel || h.etapa || 'curioso'; }
+// 14/12/2026: "Atendiendo" ya no se saca del campo etapa guardado (quedaba pegado para siempre:
+// una vez que alguien contestaba desde el celular, nunca más volvía a su clasificación real).
+// Ahora se calcula en vivo: solo cuenta como "atendiendo" si un humano escribió hace MENOS de 72h
+// y fue lo último que pasó en el chat. Pasadas las 72h, el chat vuelve solo a su pestaña real
+// (oportunidad/vender/calificando/filtrados) sin esperar que la IA lo reclasifique de nuevo.
+function waAtendiendoActivo(h){
+  if(!h.ultimo_humano_en) return false;
+  if((Date.now() - new Date(h.ultimo_humano_en).getTime()) >= 72*3600000) return false;
+  if(h.ultimo_entrante_en && new Date(h.ultimo_entrante_en) > new Date(h.ultimo_humano_en)) return false;
+  return true;
+}
+// Calificando/Filtrados: si hace más de 15 días que el cliente no escribe y nadie le sigue el tema,
+// se saca de la lista para no juntar mensajes viejísimos sin seguimiento (ej. uno del 10/12 sin respuesta).
+var WA_DIAS_VIEJO = 15;
+function waViejo(h){
+  var f = h.ultimo_entrante_en || h.ultimo_msg_en;
+  if(!f) return false;
+  return (Date.now() - new Date(f).getTime()) > WA_DIAS_VIEJO*86400000;
+}
 function waEnFiltro(h, f){
-  var n = waNivelDe(h), e = h.etapa || n;
+  var n = waNivelDe(h);
   if(f==='todas') return true;
-  if(f==='responder') return waEsperando(h) && e!=='otro' && (n==='oportunidad' || n==='vender' || (h.ia_datos && h.ia_datos.intencion==='reclamo'));
-  if(f==='oportunidad') return n==='oportunidad' && e!=='otro';
-  if(f==='vender') return n==='vender' && e!=='otro';
-  if(f==='atendiendo') return e==='atendiendo';
-  if(f==='calificando') return e==='calificando';
-  if(f==='filtrados') return e==='curioso' || e==='otro';
+  if(f==='responder') return waEsperando(h) && n!=='otro' && (n==='oportunidad' || n==='vender' || (h.ia_datos && h.ia_datos.intencion==='reclamo'));
+  if(f==='oportunidad') return n==='oportunidad' && !waAtendiendoActivo(h);
+  if(f==='vender') return n==='vender' && !waAtendiendoActivo(h);
+  if(f==='atendiendo') return waAtendiendoActivo(h) && n!=='otro';
+  if(f==='calificando') return n==='calificando' && !waAtendiendoActivo(h) && !waViejo(h);
+  if(f==='filtrados') return (n==='curioso' || n==='otro') && !waViejo(h);
   if(f==='noleidas') return h.no_leidos>0;
   return true;
 }
+var WA_TAB_TIP = {
+  responder:'Lo que más importa: el cliente escribió último y nadie le contestó todavía',
+  oportunidad:'Accesorios de alta gama o pedidos grandes',
+  vender:'Ya pasó los datos, cliente conocido o quiere pagar',
+  atendiendo:'Alguien del equipo le contestó hace menos de 72 horas (se saca solo cuando pasa ese tiempo)',
+  calificando:'Todavía juntando datos con el cliente (sin actividad hace más de '+WA_DIAS_VIEJO+' días, se saca de acá)',
+  filtrados:'Curiosos o chats descartados (sin actividad hace más de '+WA_DIAS_VIEJO+' días, se sacan de acá)',
+  seguimientos:'Presupuestos de 2+ días sin respuesta para escribir manualmente',
+  reporte:'Resumen numérico del embudo', todas:'Todos los chats, sin filtrar'
+};
 var WA_TABS = [['responder','🎯 Responder'],['oportunidad','⭐ Oportunidad'],['vender','🔥 Vender'],['atendiendo','👤 Atendiendo'],['calificando','🟡 Calificando'],['filtrados','🔵 Filtrados'],['seguimientos','📨 Seguimientos'],['reporte','📊 Reporte'],['todas','Todas']];
 function waSegPendientes(){ try { return (orders||[]).filter(psPendiente); } catch(e){ return []; } }
 function waPintarTabs(){
@@ -21538,7 +21577,7 @@ function waPintarTabs(){
   cont.innerHTML = WA_TABS.map(function(t){
     var n = t[0]==='seguimientos' ? waSegPendientes().length : (t[0]==='reporte' ? 0 : waHilos.filter(function(h){return waEnFiltro(h,t[0]);}).length);
     var alerta = (t[0]==='responder' && n>0) ? ' style="border-color:#ff7a00;color:#ff7a00;"' : '';
-    return '<button type="button" class="wa-tab'+(waFiltroActual===t[0]?' on':'')+'"'+(waFiltroActual===t[0]?'':alerta)+' onclick="waFiltrar(\''+t[0]+'\')">'+t[1]+((t[0]!=='todas'&&t[0]!=='reporte')?'<b>'+n+'</b>':'')+'</button>';
+    return '<button type="button" class="wa-tab'+(waFiltroActual===t[0]?' on':'')+'"'+(waFiltroActual===t[0]?'':alerta)+' title="'+esc(WA_TAB_TIP[t[0]]||'')+'" onclick="waFiltrar(\''+t[0]+'\')">'+t[1]+((t[0]!=='todas'&&t[0]!=='reporte')?'<b>'+n+'</b>':'')+'</button>';
   }).join('');
 }
 function waFiltrar(f){
@@ -21575,13 +21614,13 @@ function waRenderLista(){
     return;
   }
   cont.innerHTML = lista.map(function(h){
-    var nombre = esc(h.nombre || h.wa_id);
+    var nombre = esc(h.nombre || h.wa_id) + (h.es_cliente ? ' <span style="color:#25D366;" title="Ya es cliente">●</span>' : '');
     var nv = WA_NIVEL[waNivelDe(h)] || WA_NIVEL.curioso;
     var tag = '<span class="wa-nivel" style="color:'+nv.c+';background:'+nv.bg+';">'+nv.e+' '+nv.t.toUpperCase()+'</span>';
-    if(h.es_cliente) tag += '<span class="wa-nivel" style="color:#25D366;background:rgba(37,211,102,.12);">CLIENTE</span>';
+    if(waAtendiendoActivo(h)) tag += '<span class="wa-nivel" style="color:'+WA_NIVEL.atendiendo.c+';background:'+WA_NIVEL.atendiendo.bg+';">👤 ATENDIENDO</span>';
     if(h.alerta) tag += '<span class="wa-nivel" style="color:var(--red);background:rgba(239,68,68,.14);">⚠ '+esc(h.alerta).toUpperCase()+'</span>';
     var linea = h.resumen ? '🤖 '+esc(h.resumen) : esc(h.ultimo_msg||'');
-    var espera = (waEsperando(h) && (h.etapa||'')!=='otro') ? '<div style="margin-top:2px;">'+waEsperaTxt(h)+'</div>' : '';
+    var espera = (waEsperando(h) && waNivelDe(h)!=='otro') ? '<div style="margin-top:2px;">'+waEsperaTxt(h)+'</div>' : '';
     return '<div class="wa-item '+(waHiloActivo===h.id?'on':'')+'" onclick="waAbrir('+h.id+')">'
       +'<div class="wa-ava">'+nv.e+'</div>'
       +'<div class="wa-item-body">'
