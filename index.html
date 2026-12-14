@@ -3203,8 +3203,12 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
           <span><b style="color:var(--t1);">Transcribir notas de voz</b><br><span style="font-size:12.5px;color:var(--t3);">Pasa los audios a texto, los muestra debajo del audio y la IA los entiende como si el cliente hubiera escrito. <span id="waia-audio-estado"></span></span></span>
         </label>
         <label style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;cursor:pointer;border-top:1px solid var(--brd);margin-top:6px;">
+          <input type="checkbox" id="waia-confirma" style="margin-top:3px;width:18px;height:18px;">
+          <span><b style="color:var(--t1);">Confirmar pedidos cargados</b><br><span style="font-size:12.5px;color:var(--t3);">Cuando la IA carga un pedido con los datos completos, le avisa sola al cliente "Pedido de cotización de [vehículo] recibido 🤝" (sin precios ni plazos). Funciona aunque el modo prueba esté prendido. No se manda si un vendedor ya le contestó hace poco, ni dos veces por el mismo pedido.</span></span>
+        </label>
+        <label style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;cursor:pointer;">
           <input type="checkbox" id="waia-prueba" style="margin-top:3px;width:18px;height:18px;">
-          <span><b style="color:var(--t1);">Modo prueba (recomendado por ahora)</b><br><span style="font-size:12.5px;color:var(--t3);">La IA ordena los chats y sugiere respuestas, pero NO le manda nada sola a ningún cliente.</span></span>
+          <span><b style="color:var(--t1);">Modo prueba (recomendado por ahora)</b><br><span style="font-size:12.5px;color:var(--t3);">La IA ordena los chats y sugiere respuestas, pero NO le manda nada sola a ningún cliente (salvo la confirmación de pedidos, que tiene su propio interruptor arriba).</span></span>
         </label>
         <label style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;cursor:pointer;">
           <input type="checkbox" id="waia-auto" style="margin-top:3px;width:18px;height:18px;">
@@ -17164,13 +17168,15 @@ function cfgIr(pane){
 
 // ── Asistente de WhatsApp: opciones (config.wa_ia) ──
 function pintarWaIA(){
-  const ia = Object.assign({pedir_foto_pieza:true, transcribir_audios:true}, CFG.wa_ia||{});
+  const ia = Object.assign({pedir_foto_pieza:true, transcribir_audios:true, confirmar_pedidos:true}, CFG.wa_ia||{});
   const f = document.getElementById('waia-foto'), a = document.getElementById('waia-audio');
   if(f) f.checked = !!ia.pedir_foto_pieza;
   if(a) a.checked = !!ia.transcribir_audios;
   const pr = document.getElementById('waia-prueba'), au = document.getElementById('waia-auto');
   if(pr) pr.checked = ia.modo_prueba !== false;
   if(au) au.checked = !!ia.auto_responder;
+  const co = document.getElementById('waia-confirma');
+  if(co) co.checked = ia.confirmar_pedidos !== false;
   const est = document.getElementById('waia-audio-estado');
   waCatCargar().then(pintarWaCat);
   if(est) est.innerHTML = '<b style="color:var(--amber);">Necesita una clave de OpenAI cargada en el sistema (cuesta centavos por minuto de audio). Sin la clave, los audios pasan directo a una persona.</b>';
@@ -17180,7 +17186,8 @@ async function guardarWaIA(){
     pedir_foto_pieza: !!document.getElementById('waia-foto')?.checked,
     transcribir_audios: !!document.getElementById('waia-audio')?.checked,
     modo_prueba: !!document.getElementById('waia-prueba')?.checked,
-    auto_responder: !!document.getElementById('waia-auto')?.checked
+    auto_responder: !!document.getElementById('waia-auto')?.checked,
+    confirmar_pedidos: !!document.getElementById('waia-confirma')?.checked
   });
   try {
     await sbFetch('/rest/v1/config?id=eq.1','PATCH',{wa_ia, updated_at:new Date().toISOString()});
@@ -21419,6 +21426,7 @@ function waPanelIA(h){
       + waPanelExtras(h, pedido)
       + (h.sugerencia
           ? '<textarea class="wa-ia-sug" id="wa-ia-sug">'+esc(h.sugerencia)+'</textarea>'
+            + waFeedbackBtns(h.id, h.sugerencia, d.modelo)
             + '<div class="wa-ia-btns">'
               + '<button type="button" class="btn wa-btn-wa" onclick="waAbrirWhatsApp('+h.id+')" title="Abre el chat en tu WhatsApp con el mensaje ya escrito: solo tocás enviar">📱 Abrir en WhatsApp</button>'
               + '<button type="button" class="btn btn-ghost" onclick="waCopiarSug()">📋 Copiar</button>'
@@ -21437,6 +21445,24 @@ function waToggleIAPanel(){
   try { localStorage.setItem('gonbel_wa_ia', waIaAbierto?'1':'0'); } catch(e){}
   var h = waHilos.find(function(x){return x.id===waHiloActivo;});
   var el = document.getElementById('wa-ia-panel'); if(h && el) el.outerHTML = waPanelIA(h);
+}
+// 👍/👎 sobre la sugerencia: mide si la IA acierta (tabla wa_feedback)
+function waFeedbackBtns(hiloId, sugerencia, modelo){
+  return '<div class="wa-ia-fb" id="wa-ia-fb-'+hiloId+'" style="display:flex;gap:6px;margin:4px 0 2px;">'
+    + '<button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:13px;" onclick="waFeedback('+hiloId+',\'up\',this)" title="La sugerencia está bien">👍</button>'
+    + '<button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:13px;" onclick="waFeedback('+hiloId+',\'down\',this)" title="La sugerencia está mal">👎</button>'
+    + '</div>';
+}
+async function waFeedback(hiloId, voto, btn){
+  var h = waHilos.find(function(x){return x.id===hiloId;});
+  var sugerencia = h ? (h.sugerencia||'') : '';
+  var modelo = h && h.ia_datos ? (h.ia_datos.modelo||null) : null;
+  try {
+    await sbFetch('/rest/v1/wa_feedback','POST',{hilo_id:hiloId, sugerencia:sugerencia, voto:voto, modelo:modelo});
+    var cont = document.getElementById('wa-ia-fb-'+hiloId);
+    if(cont) cont.innerHTML = '<span style="font-size:12px;color:var(--t3);">'+(voto==='up'?'👍 gracias, anotado':'👎 gracias, anotado')+'</span>';
+    showToast('Gracias, quedó anotado','success');
+  } catch(e){ showToast('No se pudo guardar','error'); }
 }
 // ══════ 13/12/2026: WhatsApp → presupuesto, última cotización, anuncios, reporte, productos con precio fijo ══════
 var waCatalogo = null;
@@ -21863,8 +21889,27 @@ async function waCargarMensajes(hiloId){
 
 function waCuerpoMensaje(m){
   var texto = m.texto ? '<div>'+esc(m.texto).replace(/\n/g,'<br>')+'</div>' : '';
+  var confLinks = '';
+  if(m.pedidos_ids && m.pedidos_ids.length){
+    confLinks = '<div style="font-size:11.5px;margin-top:5px;color:var(--t3);">✅ '
+      + m.pedidos_ids.map(function(pid){
+          var o = (orders||[]).find(function(x){return String(x.id)===String(pid);});
+          var num = o ? (o.numero_pedido||o.numero||pid) : pid;
+          return '<a href="#" onclick="event.preventDefault();goKanban();setTimeout(function(){openOrder(\''+pid+'\')},150)" style="color:var(--blue);font-weight:700;">'+esc(String(num))+'</a>';
+        }).join(' · ') + '</div>';
+  }
   if(m.tipo === 'imagen' && m.media_url){
-    return '<img src="'+m.media_url+'" class="wa-media-img" onclick="waVerImagen(\''+m.media_url+'\')" loading="lazy">' + texto;
+    var ex = m.ia_extraido || null;
+    var exHtml = '';
+    if(ex && (ex.chasis||ex.anio||ex.modelo||ex.marca||(ex.oem&&ex.oem.length))){
+      var filas = [];
+      if(ex.chasis) filas.push((ex.chasis_invalido?'⚠️ Chasis/VIN (revisar, no tiene 17 caracteres): ':'Chasis/VIN: ')+esc(ex.chasis));
+      if(ex.marca||ex.modelo) filas.push('Vehículo: '+esc([ex.marca,ex.modelo].filter(Boolean).join(' ')));
+      if(ex.anio) filas.push('Año: '+esc(String(ex.anio)));
+      if(ex.oem && ex.oem.length) filas.push('OEM: '+esc(ex.oem.join(', ')));
+      exHtml = '<div style="font-size:12px;line-height:1.5;margin-top:5px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.06);"><span style="font-size:10px;font-weight:700;opacity:.6;display:block;margin-bottom:2px;">📷 LEÍDO AUTOMÁTICAMENTE</span>'+filas.join('<br>')+'</div>';
+    }
+    return '<img src="'+m.media_url+'" class="wa-media-img" onclick="waVerImagen(\''+m.media_url+'\')" loading="lazy">' + texto + exHtml + confLinks;
   }
   if(m.tipo === 'video' && m.media_url){
     return '<video src="'+m.media_url+'" class="wa-media-video" controls preload="metadata"></video>' + texto;
@@ -21876,9 +21921,9 @@ function waCuerpoMensaje(m){
     return '<audio src="'+m.media_url+'" class="wa-media-audio" controls></audio>' + transc + texto;
   }
   if(m.tipo === 'documento' && m.media_url){
-    return '<a href="'+m.media_url+'" target="_blank" class="wa-media-doc">📄 '+esc(m.media_nombre||'Documento')+'</a>' + texto;
+    return '<a href="'+m.media_url+'" target="_blank" class="wa-media-doc">📄 '+esc(m.media_nombre||'Documento')+'</a>' + texto + confLinks;
   }
-  return texto || '<i style="opacity:.6;">[mensaje sin contenido]</i>';
+  return (texto || '<i style="opacity:.6;">[mensaje sin contenido]</i>') + confLinks;
 }
 
 function waVerImagen(url){
