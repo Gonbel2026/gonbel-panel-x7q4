@@ -1684,6 +1684,26 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 .wa-ia-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .wa-ia-btns .btn{font-size:12px;padding:6px 11px}
 .wa-btn-wa{background:#25D366!important;color:#04140a!important;font-weight:800!important;border:none!important}
+.wa-btn-presu{background:#1B6FC8!important;color:#fff!important;font-weight:800!important;border:none!important}
+.wa-hist{font-size:12px;background:rgba(255,255,255,.03);border:1px solid var(--brd);border-radius:9px;padding:6px 8px}
+.wa-hist-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed rgba(255,255,255,.07);cursor:pointer}
+.wa-hist-row:first-of-type{border-top:none}
+.wa-hist-row:hover{color:#7cc4ff}
+.wa-cat{display:flex;gap:9px;align-items:center;background:rgba(255,200,0,.06);border:1px solid rgba(255,200,0,.25);border-radius:9px;padding:6px 8px;margin-top:4px}
+.wa-cat img{width:46px;height:46px;object-fit:cover;border-radius:7px;cursor:pointer}
+.wa-rep{padding:10px 10px 30px;font-size:13px}
+.wa-rep-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wa-rep-h b{flex:1;text-align:center}
+.wa-rep-g{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.wa-rep-k{background:rgba(255,255,255,.04);border:1px solid var(--brd);border-radius:10px;padding:8px 10px}
+.wa-rep-k b{display:block;font-size:19px;color:var(--t1)}
+.wa-rep-k span{font-size:11.5px;color:var(--t3)}
+.wa-rep-s{background:rgba(255,255,255,.03);border:1px solid var(--brd);border-radius:10px;padding:9px 10px;margin-bottom:9px}
+.wa-rep-s .tt{font-weight:800;margin-bottom:6px;color:var(--t1)}
+.wa-rep-row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed rgba(255,255,255,.07);font-size:12.5px}
+.wa-rep-row:first-of-type{border-top:none}
+.wacat-item{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--brd)}
+.wacat-item img{width:52px;height:52px;object-fit:cover;border-radius:8px}
 .wa-etapa-sel{background:rgba(255,255,255,.06);border:1px solid var(--brd);border-radius:8px;color:var(--t1);font-size:12px;padding:5px 7px;margin-left:auto}
 .wa-seg-cola{border:1px solid #25D366;background:rgba(37,211,102,.08);border-radius:12px;padding:11px 12px;margin:10px 12px;font-size:12.5px}
 .wa-badge-pausa{font-size:9.5px;font-weight:800;letter-spacing:.03em;color:var(--amber);background:rgba(245,166,35,.15);border-radius:5px;padding:1px 6px;}
@@ -3173,7 +3193,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
       <button class="cfg-volver" onclick="cfgIr('menu')">← Configuración</button>
       <div class="cfg-sec">
         <div class="cfg-t">🤖 Asistente de WhatsApp</div>
-        <div class="cfg-d">La IA lee cada chat, lo ordena en el embudo (⭐ oportunidad · 🔥 vender · 👤 atendiendo · 🟡 calificando · 🔵 curioso) y sugiere la respuesta. Nunca cotiza ni pone precios.</div>
+        <div class="cfg-d">La IA lee cada chat, lo ordena en el embudo (⭐ oportunidad · 🔥 vender · 👤 atendiendo · 🟡 calificando · 🔵 curioso) y sugiere la respuesta. Nunca cotiza ni pone precios, salvo los productos con precio fijo de abajo.</div>
         <label style="display:flex;gap:11px;align-items:flex-start;padding:10px 0;cursor:pointer;">
           <input type="checkbox" id="waia-foto" style="margin-top:3px;width:18px;height:18px;">
           <span><b style="color:var(--t1);">Pedir foto de la pieza cuando es una sola</b><br><span style="font-size:12.5px;color:var(--t3);">Al completar los datos, si el cliente pidió una sola pieza, le pide (sin obligar) una foto de la pieza o del número grabado si es usada.</span></span>
@@ -3191,8 +3211,14 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
           <span><b style="color:var(--t1);">Responder sola lo obvio</b><br><span style="font-size:12.5px;color:var(--t3);">Solo con el modo prueba apagado: a curiosos y clientes que todavía no pasaron los datos, la IA les pide lo que falta (pieza, modelo, año, chasis) o les da el horario. Nunca precios, plazos ni compatibilidad, y nunca si alguien del equipo ya está hablando en ese chat.</span></span>
         </label>
       </div>
-      <div style="display:flex;justify-content:flex-end;padding-bottom:30px;">
+      <div style="display:flex;justify-content:flex-end;padding-bottom:18px;">
         <button type="button" class="btn btn-primary" onclick="guardarWaIA()" style="padding:13px 26px;">Guardar</button>
+      </div>
+      <div class="cfg-sec">
+        <div class="cfg-t">⭐ Productos con precio fijo</div>
+        <div class="cfg-d">Productos en stock o de campaña (ej. pantallas CarPlay, velocímetros) con precio de lista. Si un cliente pregunta por uno, la IA lo reconoce, la respuesta sugerida ya trae el precio y aparece el botón 📷 Enviar (foto + precio). Solo da compatibilidad con lo que pongas en "Compatible con".</div>
+        <div id="wacat-lista" style="margin-top:8px;"></div>
+        <button type="button" class="btn btn-ghost" onclick="waCatEditar(null)" style="margin-top:10px;">+ Agregar producto</button>
       </div>
     </div>
 
@@ -7208,7 +7234,7 @@ function hpNorm(s){
     .filter(w=>w.length>1 && !HP_VACIAS.has(w));
 }
 const hpLado = pal => pal.includes('lh') ? 'lh' : (pal.includes('rh') ? 'rh' : '');
-function bpHistorialPrecios(it, max){
+function bpHistorialPrecios(it, max, ctx){
   const palTodas = hpNorm(it.d);
   const lado = hpLado(palTodas);
   // El lado no cuenta como palabra a coincidir: se usa aparte para no mezclar izquierdo con derecho
@@ -7216,9 +7242,9 @@ function bpHistorialPrecios(it, max){
   const palSet = new Set(pal);
   if(!pal.length || typeof orders === 'undefined') return [];
   const vistos = new Set();
-  const marca = ((document.getElementById('f-marca')||{}).value||'').trim().toLowerCase();
-  const modelo = ((document.getElementById('f-modelo')||{}).value||'').trim().toLowerCase();
-  const propioId = currentOrder && currentOrder.id;
+  const marca = ((ctx ? ctx.marca : (document.getElementById('f-marca')||{}).value)||'').trim().toLowerCase();
+  const modelo = ((ctx ? ctx.modelo : (document.getElementById('f-modelo')||{}).value)||'').trim().toLowerCase();
+  const propioId = ctx ? ctx.excluir : (currentOrder && currentOrder.id);
   const hits = [];
   orders.forEach(o=>{
     if(!o || o.id === propioId || !o.piezas_items) return;
@@ -7450,7 +7476,7 @@ function bpCopiarPresupuesto(){
 }
 
 // Copia el presupuesto y abre directo el chat de WhatsApp del cliente para pegarlo
-function bpEnviarWhatsApp(){
+async function bpEnviarWhatsApp(){
   if(!bpConfirmarSinMargen()) return;
   bpAsegurarPresupuesto();
   const txt = document.getElementById('bp-presu-txt').textContent;
@@ -7461,8 +7487,10 @@ function bpEnviarWhatsApp(){
     showToast('Este cliente no tiene teléfono cargado — copiá el texto y pegalo a mano','error');
     return;
   }
-  showToast('📋 Copiado — pegalo en el chat que se abrió','success');
-  window.open('https://wa.me/'+tel, '_blank');
+  // Si el cliente escribió en las últimas 24 h, se manda directo al chat desde el sistema
+  if(await waEnviarPresuSistema(tel, txt)) return;
+  showToast('📋 Copiado — revisá y tocá enviar en el chat que se abrió','success');
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(txt), '_blank');
 }
 
 // Devuelve false si el usuario cancela al ver el aviso de piezas sin margen individual
@@ -12134,6 +12162,12 @@ const MS_FASES = [
       'Panel del asistente arriba de cada chat: resumen, pieza/veh\u00EDculo/chasis detectados, qu\u00E9 falta, respuesta sugerida editable y bot\u00F3n \uD83D\uDCF1 Abrir en WhatsApp (abre el chat en el celular con el mensaje escrito: el vendedor solo toca enviar). Se puede mover de etapa a mano',
       'Pedido autom\u00E1tico en Pedidos Entrantes: cliente conocido que pide algo nuevo \u2192 siempre; cliente nuevo \u2192 al llegar a \u2B50/\uD83D\uDD25 (necesita la IA de Claude con cr\u00E9dito). Lleva pieza, veh\u00EDculo, chasis, resumen y las fotos del cliente',
       'Pesta\u00F1a \uD83D\uDCE8 Seguimientos: presupuestos de 48 h+ sin respuesta con \u25B6 Escribir a todos (abre uno tras otro con el mensaje armado)',
+      'NUEVO 13/12/2026 (noche) \u2014 PRESUPUESTO DESDE EL CHAT: bot\u00F3n \uD83D\uDCCB Armar presupuesto en el panel del asistente (abre el pedido del chat o lo crea con pieza/veh\u00EDculo/chasis detectados). En el pedido, \uD83D\uDCAC Enviar por WhatsApp manda el presupuesto directo al chat desde el sistema si el cliente escribi\u00F3 en las \u00FAltimas 24 h (si no, abre WhatsApp con el texto) y marca presupuesto_enviado_en',
+      'La \u00FAltima vez cotizaste: el panel muestra cotizaciones anteriores de la misma pieza (mismo modelo primero) con costo, venta y proveedor, sacadas de piezas_items de los pedidos (funci\u00F3n bpHistorialPrecios)',
+      'Origen del anuncio: wa-webhook guarda el referral de Meta (anuncios Click-to-WhatsApp) en wa_msgs.referral y wa_hilos.origen_ad / origen_ad_id / origen_ad_en; el chat muestra \uD83D\uDCE3 Vino del anuncio',
+      'Pesta\u00F1a \uD83D\uDCCA Reporte (funci\u00F3n SQL wa_reporte_semanal): chats, clientes nuevos, embudo, curiosos filtrados, tiempo de respuesta (mediana, % en 15 min, sin responder, por qui\u00E9n respondi\u00F3), ventas, qu\u00E9 trajo cada anuncio, lo m\u00E1s pedido y presupuestos trabados. Los lunes aparece el link en el Centro de Control',
+      'Productos con precio fijo (tabla wa_catalogo, en Configuraci\u00F3n \u2192 Asistente de WhatsApp): nombre, precio, compatible con, palabras, descripci\u00F3n y foto. La IA los reconoce y es la \u00FANICA excepci\u00F3n a "nunca dar precios"; en el chat aparece la ficha con \uD83D\uDCF7 Enviar (foto + precio)',
+      'Seguridad: wa-clasificar solo acepta la clave de servicio (webhook) o un usuario logueado, para que nadie gaste cr\u00E9ditos de IA con la clave p\u00FAblica',
       'Coexistencia (10/12/2026): el 0974 780 008 funciona a la vez en la app del celular y en el sistema; token permanente de usuario del sistema; lo que el equipo escribe desde el celular tambi\u00E9n entra (smb_message_echoes) y pasa el chat a \uD83D\uDC64. Modo prueba: la IA no env\u00EDa nada sola (Configuraci\u00F3n \u2192 Asistente de WhatsApp). Nombres de clientes tomados del sistema',
       'Pantalla de WhatsApp dentro del sistema: lista de conversaciones, chat, contador de no le\u00EDdos, pausar/reactivar IA por conversaci\u00F3n, actualizaci\u00F3n cada 8 segundos',
       'Motor de IA (wa-webhook v4): NUNCA cotiza sola. Para pedidos de piezas solo junta a\u00F1o, modelo y chasis (pide lo que falta); una foto (ej. c\u00E9dula verde) cuenta como datos completos. Con todo completo, pausa la charla para que cotice Lucas o Joaqu\u00EDn. Pausa sola ante reclamo o descuento. Horario 7 a 18',
@@ -17138,6 +17172,7 @@ function pintarWaIA(){
   if(pr) pr.checked = ia.modo_prueba !== false;
   if(au) au.checked = !!ia.auto_responder;
   const est = document.getElementById('waia-audio-estado');
+  waCatCargar().then(pintarWaCat);
   if(est) est.innerHTML = '<b style="color:var(--amber);">Necesita una clave de OpenAI cargada en el sistema (cuesta centavos por minuto de audio). Sin la clave, los audios pasan directo a una persona.</b>';
 }
 async function guardarWaIA(){
@@ -21185,6 +21220,7 @@ async function waCargarAtencion(){
   lista.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;">'
     + '<span style="font-weight:800;color:'+(responder?'#ff7a00':'var(--t2)')+';">🎯 '+responder+' para responder</span>'
     + '<span style="color:var(--t3);">· ⭐ '+op+' oportunidades · 🔥 '+ve+' para vender · 📨 '+seg+' seguimientos</span>'
+    + (new Date().getDay()===1 ? '<a href="#" onclick="event.preventDefault();waIrA(\'reporte\')" style="color:#7cc4ff;font-weight:700;">📊 Reporte de la semana</a>' : '')
     + '<button class="inv-b" style="margin-left:auto;" onclick="waIrA(\''+(responder?'responder':(seg?'seguimientos':'oportunidad'))+'\')">Abrir WhatsApp</button>'
     + '</div>';
 }
@@ -21224,7 +21260,8 @@ async function waCargar(forzar){
     waHilos = await sbFetch('/rest/v1/wa_hilos?select=*&order=ultimo_msg_en.desc&limit=200') || [];
   } catch(e){ waHilos = []; }
   waCargado = true;
-  waRenderLista();
+  if(waCatalogo === null) waCatCargar();
+  if(waFiltroActual!=='reporte' || forzar!==true || !document.querySelector('.wa-rep')) waRenderLista();
   waActualizarContador();
 }
 
@@ -21285,14 +21322,14 @@ function waEnFiltro(h, f){
   if(f==='noleidas') return h.no_leidos>0;
   return true;
 }
-var WA_TABS = [['responder','🎯 Responder'],['oportunidad','⭐ Oportunidad'],['vender','🔥 Vender'],['atendiendo','👤 Atendiendo'],['calificando','🟡 Calificando'],['filtrados','🔵 Filtrados'],['seguimientos','📨 Seguimientos'],['todas','Todas']];
+var WA_TABS = [['responder','🎯 Responder'],['oportunidad','⭐ Oportunidad'],['vender','🔥 Vender'],['atendiendo','👤 Atendiendo'],['calificando','🟡 Calificando'],['filtrados','🔵 Filtrados'],['seguimientos','📨 Seguimientos'],['reporte','📊 Reporte'],['todas','Todas']];
 function waSegPendientes(){ try { return (orders||[]).filter(psPendiente); } catch(e){ return []; } }
 function waPintarTabs(){
   var cont = document.getElementById('wa-tabs'); if(!cont) return;
   cont.innerHTML = WA_TABS.map(function(t){
-    var n = t[0]==='seguimientos' ? waSegPendientes().length : waHilos.filter(function(h){return waEnFiltro(h,t[0]);}).length;
+    var n = t[0]==='seguimientos' ? waSegPendientes().length : (t[0]==='reporte' ? 0 : waHilos.filter(function(h){return waEnFiltro(h,t[0]);}).length);
     var alerta = (t[0]==='responder' && n>0) ? ' style="border-color:#ff7a00;color:#ff7a00;"' : '';
-    return '<button type="button" class="wa-tab'+(waFiltroActual===t[0]?' on':'')+'"'+(waFiltroActual===t[0]?'':alerta)+' onclick="waFiltrar(\''+t[0]+'\')">'+t[1]+(t[0]!=='todas'?'<b>'+n+'</b>':'')+'</button>';
+    return '<button type="button" class="wa-tab'+(waFiltroActual===t[0]?' on':'')+'"'+(waFiltroActual===t[0]?'':alerta)+' onclick="waFiltrar(\''+t[0]+'\')">'+t[1]+((t[0]!=='todas'&&t[0]!=='reporte')?'<b>'+n+'</b>':'')+'</button>';
   }).join('');
 }
 function waFiltrar(f){
@@ -21313,6 +21350,7 @@ function waRenderLista(){
   waPintarTabs();
   var cont = document.getElementById('wa-lista-body'); if(!cont) return;
   if(waFiltroActual==='seguimientos'){ waPintarSeguimientos(cont); return; }
+  if(waFiltroActual==='reporte'){ waPintarReporte(cont); return; }
   var q = ((document.getElementById('wa-buscar')||{}).value||'').toLowerCase().trim();
   var lista = waHilos.filter(function(h){
     if(!q && !waEnFiltro(h, waFiltroActual)) return false;
@@ -21378,6 +21416,7 @@ function waPanelIA(h){
       + (faltan ? '<div class="wa-ia-row" style="font-size:12px;color:var(--amber);">Falta: '+esc(faltan)+'</div>' : '')
       + (h.alerta ? '<div class="wa-ia-row" style="font-size:12px;color:var(--red);font-weight:700;">⚠ '+esc(h.alerta)+'</div>' : '')
       + (pedido ? '<div class="wa-ia-row" style="font-size:12px;">📋 Pedido <a href="#" onclick="event.preventDefault();goKanban();setTimeout(function(){openOrder(\''+pedido.id+'\')},150)" style="color:var(--blue);font-weight:700;">'+esc(pedido.numero_pedido||pedido.numero||'')+'</a> · '+esc(pedido.estado||'')+'</div>' : '')
+      + waPanelExtras(h, pedido)
       + (h.sugerencia
           ? '<textarea class="wa-ia-sug" id="wa-ia-sug">'+esc(h.sugerencia)+'</textarea>'
             + '<div class="wa-ia-btns">'
@@ -21399,6 +21438,269 @@ function waToggleIAPanel(){
   var h = waHilos.find(function(x){return x.id===waHiloActivo;});
   var el = document.getElementById('wa-ia-panel'); if(h && el) el.outerHTML = waPanelIA(h);
 }
+// ══════ 13/12/2026: WhatsApp → presupuesto, última cotización, anuncios, reporte, productos con precio fijo ══════
+var waCatalogo = null;
+async function waCatCargar(){
+  try { waCatalogo = await sbFetch('/rest/v1/wa_catalogo?select=*&order=orden.asc,id.asc') || []; } catch(e){ waCatalogo = []; }
+  try { waRefrescarPanelIA(); } catch(e){}
+  return waCatalogo;
+}
+function waPrecioCat(p){ return p.precio_txt || (p.precio_gs ? 'Gs '+fmtNum(p.precio_gs) : 'sin precio'); }
+function waHace(iso){
+  if(!iso) return '';
+  var d = Math.floor((Date.now()-new Date(iso).getTime())/86400000);
+  if(d < 1) return 'hoy'; if(d < 31) return 'hace '+d+' d';
+  var m = Math.round(d/30); return m < 12 ? 'hace '+m+' m' : 'hace '+Math.round(m/12)+' a';
+}
+function waNormTel(t){ var d = String(t||'').replace(/\D/g,''); return d.startsWith('0') ? '595'+d.slice(1) : d; }
+
+function waHistorialChat(h){
+  var d = h.ia_datos || {};
+  var piezas = (d.piezas || []).slice(0, 3);
+  if(!piezas.length || typeof bpHistorialPrecios !== 'function') return '';
+  var filas = [];
+  piezas.forEach(function(p){
+    var r = []; try { r = bpHistorialPrecios({d: String(p)}, 2, {marca: d.marca||'', modelo: d.modelo||'', excluir: h.order_id}); } catch(e){}
+    r.forEach(function(x){ filas.push(x); });
+  });
+  if(!filas.length) return '';
+  return '<div class="wa-ia-row wa-hist"><div style="font-size:11.5px;color:var(--t3);margin-bottom:3px;">🕘 La última vez cotizaste <small>(referencia de precio — no confirma compatibilidad)</small></div>'
+    + filas.slice(0, 5).map(function(x){
+        return '<div class="wa-hist-row" title="Abrir el pedido" onclick="goKanban();setTimeout(function(){openOrder(\''+x.id+'\')},150)">'
+          + '<span>'+esc(x.pieza||'')+' <small style="color:var(--t3);">'+esc(x.veh||'')+(x.mismoModelo?' · mismo modelo':'')+' · '+esc(String(x.num||''))+' · '+waHace(x.fecha)+'</small></span>'
+          + '<span style="white-space:nowrap;">'+(x.costo?'Costo '+fmtNum(x.costo):'')+(x.costo&&x.venta?' · ':'')+(x.venta?'<b>Venta '+fmtNum(x.venta)+'</b>':'')+(x.proveedor?' · '+esc(x.proveedor):'')+'</span>'
+          + '</div>';
+      }).join('')
+    + '</div>';
+}
+
+function waPanelExtras(h, pedido){
+  var d = h.ia_datos || {}, out = '';
+  if(h.origen_ad){
+    var a = h.origen_ad;
+    out += '<div class="wa-ia-row" style="font-size:12px;color:#7cc4ff;">📣 Vino del anuncio: <b>'+esc(String(a.headline||a.body||'(sin título)').slice(0,90))+'</b>'
+      + (a.source_url ? ' · <a href="'+esc(a.source_url)+'" target="_blank" rel="noopener" style="color:var(--blue);">ver anuncio</a>' : '') + '</div>';
+  }
+  var prods = (d.productos || []).map(function(id){ return (waCatalogo||[]).find(function(p){ return String(p.id)===String(id); }); }).filter(Boolean);
+  if(prods.length){
+    out += '<div class="wa-ia-row">' + prods.map(function(p){
+      return '<div class="wa-cat">'
+        + (p.foto_url ? '<img src="'+esc(p.foto_url)+'" onclick="waVerImagen(\''+esc(p.foto_url)+'\')" alt="">' : '')
+        + '<div style="flex:1;min-width:0;"><b>⭐ '+esc(p.nombre)+'</b><div style="font-size:12px;color:var(--t2);">'+esc(waPrecioCat(p))+(p.compatible?' · '+esc(p.compatible):'')+'</div></div>'
+        + '<button type="button" class="btn btn-ghost" style="font-size:12px;padding:6px 10px;" onclick="waEnviarFotoCat('+h.id+','+p.id+')" title="Manda la foto con nombre y precio desde el sistema">📷 Enviar</button>'
+        + '</div>';
+    }).join('') + '</div>';
+  }
+  out += waHistorialChat(h);
+  var abierto = pedido && ['entregado','cancelado','devolucion'].indexOf(pedido.estado) < 0;
+  out += '<div class="wa-ia-btns"><button type="button" class="btn wa-btn-presu" onclick="waArmarPresupuesto('+h.id+')" title="Abre el pedido de este chat (o lo crea con lo que detectó la IA) para cotizar; desde ahí el presupuesto se manda directo a este chat">📋 '
+    + (abierto ? 'Cotizar en el pedido '+esc(pedido.numero_pedido||pedido.numero||'') : 'Armar presupuesto') + '</button></div>';
+  return out;
+}
+
+async function waArmarPresupuesto(hiloId){
+  var h = waHilos.find(function(x){ return x.id===hiloId; }); if(!h) return;
+  var pedido = h.order_id ? (orders||[]).find(function(o){ return String(o.id)===String(h.order_id); }) : null;
+  if(pedido && ['entregado','cancelado','devolucion'].indexOf(pedido.estado) < 0){
+    goKanban(); setTimeout(function(){ openOrder(pedido.id); setMTab('piezas'); }, 150);
+    return;
+  }
+  var d = h.ia_datos || {};
+  var piezas = (d.piezas || []).map(function(p){ return String(p).trim().toUpperCase(); }).filter(Boolean);
+  var tel = String(h.wa_id).startsWith('595') ? '0'+String(h.wa_id).slice(3) : String(h.wa_id);
+  var nombre = (h.nombre || h.nombre_perfil || tel).trim();
+  var previo = (orders||[]).filter(function(o){ return waNormTel(o.cliente_tel)===h.wa_id; })
+    .sort(function(a,b){ return new Date(b.created_at) - new Date(a.created_at); })[0] || null;
+  var veh = [d.marca, d.modelo, d.anio].filter(Boolean).join(' ').toUpperCase();
+  var body = {
+    numero: nextNumC(), estado: 'entrante',
+    titulo: [nombre.toUpperCase(), veh || 'VEHÍCULO A CONFIRMAR', piezas.slice(0,3).join(' + ') || 'PIEZA A CONFIRMAR'].join(' — '),
+    cliente_nombre: nombre, cliente_tel: tel,
+    cliente_id: previo ? previo.cliente_id : null, cliente_ciudad: previo ? previo.cliente_ciudad : null,
+    tipo_cliente: (previo && previo.tipo_cliente) || d.tipo_cliente || null, cliente_ruc: previo ? previo.cliente_ruc : null,
+    marca: (d.marca||'').toUpperCase() || null, modelo: (d.modelo||'').toUpperCase() || null, 'año': d.anio ? String(d.anio) : null,
+    vin: d.chasis || null, motor: d.motor_version || null,
+    piezas: piezas.join('\n') || null,
+    piezas_items: JSON.stringify(piezas.map(function(p){ return {d:p, p:0, c:false, q:'1'}; })),
+    notas: '📲 Creado desde el chat de WhatsApp' + (h.resumen ? '\nResumen: '+h.resumen : '') + (h.origen_ad ? '\n📣 Anuncio: '+(h.origen_ad.headline||h.origen_ad.source_url||'') : ''),
+    fecha_pedido: new Date().toISOString().slice(0,10),
+    vendedor: currentUser ? currentUser.role : null
+  };
+  try {
+    var r = await sbFetch('/rest/v1/orders','POST',body,{Prefer:'return=representation'});
+    var o = r && r[0]; if(!o) throw new Error('sin respuesta');
+    orders.unshift(o);
+    await sbFetch('/rest/v1/wa_hilos?id=eq.'+h.id,'PATCH',{order_id: o.id});
+    h.order_id = o.id;
+    try { await sbFetch('/rest/v1/order_history','POST',{order_id:o.id, accion:'📲 Pedido creado desde el chat de WhatsApp', usuario: currentUser?currentUser.role:'lucas'}); } catch(e){}
+    showToast('📋 Pedido '+o.numero+' creado en Pedidos Entrantes','success');
+    goKanban();
+    setTimeout(function(){ try { renderKanban(); } catch(e){} openOrder(o.id); setMTab('piezas'); }, 150);
+  } catch(e){ showToast('No se pudo crear el pedido: '+String(e.message||e).slice(0,90),'error'); }
+}
+
+// Manda el presupuesto directo al chat (desde el sistema) si el cliente escribió en las últimas 24 h.
+// Fuera de esa ventana Meta no deja mandar texto libre: se abre WhatsApp con el texto escrito.
+async function waEnviarPresuSistema(tel, txt){
+  var h = null;
+  try { var r = await sbFetch('/rest/v1/wa_hilos?wa_id=eq.'+encodeURIComponent(tel)+'&select=id,nombre,ultimo_entrante_en,order_id&limit=1'); h = r && r[0]; } catch(e){}
+  if(!h || !h.ultimo_entrante_en) return false;
+  if(Date.now() - new Date(h.ultimo_entrante_en).getTime() > 23.5*3600000) return false;
+  if(!confirm('¿Mandar el presupuesto directo al chat de '+(h.nombre||tel)+' desde el sistema?\n\nAceptar = se envía ya · Cancelar = abrir WhatsApp con el texto escrito')) return false;
+  try {
+    await sbFetch('/functions/v1/wa-enviar','POST',{hilo_id: h.id, texto: txt, autor: currentUser ? currentUser.role : 'lucas'});
+  } catch(e){ showToast('No se pudo enviar desde el sistema — abro WhatsApp','error'); return false; }
+  try {
+    if(currentOrder && currentOrder.id){
+      var ahora = new Date().toISOString();
+      await sbFetch('/rest/v1/orders?id=eq.'+currentOrder.id,'PATCH',{presupuesto_enviado_en: ahora});
+      currentOrder.presupuesto_enviado_en = ahora;
+      if(!h.order_id) await sbFetch('/rest/v1/wa_hilos?id=eq.'+h.id,'PATCH',{order_id: currentOrder.id});
+    }
+  } catch(e){}
+  showToast('✅ Presupuesto enviado al chat de WhatsApp','success');
+  return true;
+}
+
+async function waEnviarFotoCat(hiloId, pid){
+  var p = (waCatalogo||[]).find(function(x){ return String(x.id)===String(pid); }); if(!p) return;
+  var texto = p.nombre.toUpperCase() + '\nVALOR: ' + waPrecioCat(p).toUpperCase() + (p.descripcion ? '\n' + p.descripcion : '');
+  if(!confirm('¿Mandar a este chat?\n\n' + texto + (p.foto_url ? '\n\n(con la foto)' : ''))) return;
+  try {
+    await sbFetch('/functions/v1/wa-enviar','POST', p.foto_url
+      ? {hilo_id: hiloId, texto: texto, tipo: 'imagen', media_url: p.foto_url, media_mime: 'image/jpeg', media_nombre: 'producto.jpg', autor: currentUser ? currentUser.role : 'lucas'}
+      : {hilo_id: hiloId, texto: texto, autor: currentUser ? currentUser.role : 'lucas'});
+    await waCargarMensajes(hiloId); await waCargar(true); waAbrir(hiloId);
+    showToast('📷 Enviado','success');
+  } catch(e){ showToast('No se pudo enviar (si el cliente no escribió en 24 h, Meta no lo permite): '+String(e.message||e).slice(0,60),'error'); }
+}
+
+// ── Productos con precio fijo (Configuración) ──
+function pintarWaCat(){
+  var cont = document.getElementById('wacat-lista'); if(!cont) return;
+  var l = waCatalogo || [];
+  cont.innerHTML = l.length ? l.map(function(p){
+    return '<div class="wacat-item" style="'+(p.activo?'':'opacity:.5;')+'">'
+      + (p.foto_url ? '<img src="'+esc(p.foto_url)+'" alt="">' : '<div style="width:52px;height:52px;border-radius:8px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;">📦</div>')
+      + '<div style="flex:1;min-width:0;"><b style="color:var(--t1);">'+esc(p.nombre)+'</b>'+(p.activo?'':' <small>(pausado)</small>')
+      + '<div style="font-size:12.5px;color:var(--t2);">'+esc(waPrecioCat(p))+(p.compatible?' · '+esc(p.compatible):'')+'</div></div>'
+      + '<button type="button" class="btn btn-ghost" onclick="waCatEditar('+p.id+')">Editar</button>'
+      + '</div>';
+  }).join('') : '<div style="font-size:12.5px;color:var(--t3);">Todavía no hay productos cargados.</div>';
+}
+var waCatFotoNueva = null;
+function waCatEditar(id){
+  var p = id ? (waCatalogo||[]).find(function(x){ return x.id===id; }) : {activo:true};
+  if(!p) return;
+  waCatFotoNueva = null;
+  var v = function(x){ return esc(x==null?'':String(x)); };
+  var html = '<div style="display:grid;gap:11px;">'
+    + '<div class="field"><label class="lbl">Producto *</label><input class="inp" id="wc-nombre" value="'+v(p.nombre)+'" placeholder="Ej: Pantalla CarPlay 12.3&quot; BMW F30"></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="field"><label class="lbl">Precio Gs</label><input class="inp" id="wc-precio" inputmode="numeric" value="'+v(p.precio_gs)+'" placeholder="3500000"></div>'
+    + '<div class="field"><label class="lbl">o precio en texto (opcional)</label><input class="inp" id="wc-ptxt" value="'+v(p.precio_txt)+'" placeholder="Gs 3.500.000 instalado"></div></div>'
+    + '<div class="field"><label class="lbl">Compatible con (lo único que la IA va a confirmar)</label><input class="inp" id="wc-compat" value="'+v(p.compatible)+'" placeholder="BMW Serie 3 F30 2013-2018 con pantalla original"></div>'
+    + '<div class="field"><label class="lbl">Cómo lo piden los clientes (palabras)</label><input class="inp" id="wc-pal" value="'+v(p.palabras)+'" placeholder="carplay, multimedia, pantalla grande, android auto"></div>'
+    + '<div class="field"><label class="lbl">Descripción corta (va en el mensaje)</label><textarea class="inp" id="wc-desc" rows="3">'+v(p.descripcion)+'</textarea></div>'
+    + '<div class="field"><label class="lbl">Foto</label><input type="file" id="wc-foto" accept="image/*" onchange="waCatFotoNueva=this.files&&this.files[0]"> '+(p.foto_url?'<a href="'+v(p.foto_url)+'" target="_blank" style="color:var(--blue);font-size:12px;">ver actual</a>':'')+'</div>'
+    + '<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="wc-activo" '+(p.activo!==false?'checked':'')+'> Activo (la IA lo usa)</label>'
+    + (id ? '<button type="button" class="btn btn-ghost" style="color:var(--red);justify-self:start;" onclick="waCatBorrar('+id+')">🗑 Eliminar producto</button>' : '')
+    + '</div>';
+  invModal(id ? 'Editar producto' : 'Nuevo producto con precio fijo', html, async function(){
+    var nombre = document.getElementById('wc-nombre').value.trim();
+    if(!nombre){ showToast('Falta el nombre','error'); return false; }
+    var precio = parseInt(String(document.getElementById('wc-precio').value).replace(/\D/g,''),10) || null;
+    var body = {
+      nombre: nombre, precio_gs: precio, precio_txt: document.getElementById('wc-ptxt').value.trim() || null,
+      compatible: document.getElementById('wc-compat').value.trim() || null,
+      palabras: document.getElementById('wc-pal').value.trim() || null,
+      descripcion: document.getElementById('wc-desc').value.trim() || null,
+      activo: document.getElementById('wc-activo').checked
+    };
+    try {
+      if(waCatFotoNueva){
+        var blob = waCatFotoNueva;
+        try { blob = await foComprimir(waCatFotoNueva, 1600, 0.85); } catch(e){}
+        var path = 'catalogo/' + Date.now() + '.jpg';
+        var up = await fetch(SB_URL + '/storage/v1/object/' + WA_MEDIA_BUCKET + '/' + path, {method:'POST', headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'image/jpeg'}, body: blob});
+        if(!up.ok) throw new Error('No se pudo subir la foto');
+        body.foto_url = SB_URL + '/storage/v1/object/public/' + WA_MEDIA_BUCKET + '/' + path;
+      }
+      if(id) await sbFetch('/rest/v1/wa_catalogo?id=eq.'+id,'PATCH',body);
+      else await sbFetch('/rest/v1/wa_catalogo','POST',body);
+      await waCatCargar(); pintarWaCat();
+      showToast('✅ Producto guardado','success');
+      return true;
+    } catch(e){ showToast('No se pudo guardar: '+String(e.message||e).slice(0,80),'error'); return false; }
+  });
+}
+async function waCatBorrar(id){
+  if(!confirm('¿Eliminar este producto?')) return;
+  try { await sbFetch('/rest/v1/wa_catalogo?id=eq.'+id,'DELETE'); invCerrarModal(); await waCatCargar(); pintarWaCat(); showToast('Eliminado','success'); }
+  catch(e){ showToast('No se pudo eliminar','error'); }
+}
+
+// ── Reporte semanal (pestaña 📊 Reporte) ──
+var waRepSemana = 1; // 1 = semana pasada completa (el reporte del lunes); 0 = esta semana hasta hoy
+function waRepRango(n){
+  var hoy = new Date(); hoy.setHours(0,0,0,0);
+  var lunes = new Date(hoy); lunes.setDate(hoy.getDate() - ((hoy.getDay()+6)%7) - 7*n);
+  var fin = new Date(lunes); fin.setDate(lunes.getDate()+7);
+  return {desde: lunes, hasta: (n===0 ? new Date() : fin), finTxt: new Date(fin.getTime()-86400000)};
+}
+function waRepMover(d){ waRepSemana = Math.max(0, waRepSemana + d); var c = document.getElementById('wa-lista-body'); if(c) waPintarReporte(c); }
+function waRepMin(m){ if(m==null) return '—'; m = Number(m); return m < 60 ? Math.round(m)+' min' : (m < 1440 ? (m/60).toFixed(1).replace('.0','')+' h' : Math.round(m/1440)+' d'); }
+async function waPintarReporte(cont){
+  var rg = waRepRango(waRepSemana);
+  var f = function(d){ return d.toLocaleDateString('es-PY',{day:'2-digit',month:'2-digit'}); };
+  var titulo = (waRepSemana===0 ? 'Esta semana' : (waRepSemana===1 ? 'Semana pasada' : 'Hace '+waRepSemana+' semanas')) + ' · ' + f(rg.desde) + ' al ' + f(waRepSemana===0 ? new Date() : rg.finTxt);
+  var head = '<div class="wa-rep-h"><button type="button" class="inv-b" onclick="waRepMover(1)">◀</button><b>'+titulo+'</b><button type="button" class="inv-b" onclick="waRepMover(-1)" '+(waRepSemana===0?'disabled style="opacity:.3"':'')+'>▶</button></div>';
+  cont.innerHTML = '<div class="wa-rep">'+head+'<div style="color:var(--t3);text-align:center;padding:20px;">Armando el reporte…</div></div>';
+  var r;
+  try { r = await sbFetch('/rest/v1/rpc/wa_reporte_semanal','POST',{p_desde: rg.desde.toISOString(), p_hasta: rg.hasta.toISOString()}); }
+  catch(e){ cont.innerHTML = '<div class="wa-rep">'+head+'<div style="color:var(--red);">No se pudo armar el reporte: '+esc(String(e.message||e).slice(0,120))+'</div></div>'; return; }
+  if(waFiltroActual!=='reporte') return;
+  var pn = r.por_nivel || {};
+  var k = function(v, t){ return '<div class="wa-rep-k"><b>'+v+'</b><span>'+t+'</span></div>'; };
+  var autores = {app:'📱 Celular (Lucas o Joaquín)', ia:'🤖 IA', lucas:'💻 Lucas (sistema)', admin:'💻 Lucas (sistema)', joaquin:'💻 Joaquín (sistema)', finanzas:'💻 Beatriz (sistema)'};
+  var porAutor = Object.keys(r.resp_por_autor||{}).map(function(a){ var x = r.resp_por_autor[a]; return '<div class="wa-rep-row"><span>'+esc(autores[a]||a)+'</span><span>'+x.n+' resp. · mediana <b>'+waRepMin(x.mediana)+'</b></span></div>'; }).join('');
+  var ads = (r.anuncios||[]);
+  var adsHtml = ads.length ? ads.map(function(a){
+      return '<div class="wa-rep-row"><span style="min-width:0;">📣 '+esc(String(a.titulo||a.id||'Anuncio').slice(0,70))+(a.url?' <a href="'+esc(a.url)+'" target="_blank" rel="noopener" style="color:var(--blue);">ver</a>':'')+'</span>'
+        + '<span style="white-space:nowrap;">'+a.chats+' chats · ⭐🔥 '+a.buenos+' · 🔵 '+a.curiosos+' · <b>'+a.ventas+' ventas'+(a.monto?' Gs '+fmtNum(a.monto):'')+'</b></span></div>';
+    }).join('')
+    : '<div style="font-size:12.5px;color:var(--t3);">Sin chats de anuncios en esta semana. Se registra solo cuando el cliente entra desde un anuncio con botón "Enviar mensaje" (desde el 13/12/2026).</div>';
+  var piezas = (r.top_piezas||[]).map(function(x,i){ return '<div class="wa-rep-row"><span>'+(i+1)+'. '+esc(x.p)+'</span><b>'+x.n+'</b></div>'; }).join('') || '<div style="font-size:12.5px;color:var(--t3);">Sin datos todavía (se completa con la IA de Claude).</div>';
+  var vehs = (r.top_vehiculos||[]).map(function(x){ return '<span class="wa-nivel" style="color:var(--t2);background:rgba(255,255,255,.06);">'+esc(x.v)+' · '+x.n+'</span>'; }).join(' ');
+  var trab = (r.trabados||[]).slice(0,12).map(function(o){
+    return '<div class="wa-rep-row" style="cursor:pointer;" onclick="goKanban();setTimeout(function(){openOrder(\''+o.id+'\')},150)"><span>'+esc(o.numero_pedido||o.numero||'')+' '+esc(o.cliente_nombre||'')+' <small style="color:var(--t3);">'+esc([o.marca,o.modelo].filter(Boolean).join(' '))+'</small></span><span style="white-space:nowrap;">'+(o.precio_venta?'Gs '+fmtNum(o.precio_venta)+' · ':'')+waHace(o.presupuesto_enviado_en)+'</span></div>';
+  }).join('');
+  cont.innerHTML = '<div class="wa-rep">' + head
+    + '<div class="wa-rep-g">'
+      + k(r.chats_activos, 'chats con consultas') + k(r.chats_nuevos, 'clientes nuevos que escribieron')
+      + k(r.pedidos_nuevos, 'pedidos cargados') + k(r.ventas_n + (r.ventas_gs ? '<small style="font-size:12px;color:var(--t2);"> · Gs '+fmtNum(r.ventas_gs)+'</small>' : ''), 'ventas (pago en la semana)')
+    + '</div>'
+    + '<div class="wa-rep-s"><div class="tt">🎯 Embudo</div>'
+      + '<div class="wa-rep-row"><span>⭐ Oportunidades</span><b>'+(pn.oportunidad||0)+'</b></div>'
+      + '<div class="wa-rep-row"><span>🔥 Para vender</span><b>'+(pn.vender||0)+'</b></div>'
+      + '<div class="wa-rep-row"><span>🟡 Calificando</span><b>'+(pn.calificando||0)+'</b></div>'
+      + '<div class="wa-rep-row"><span>🔵 Curiosos filtrados</span><b>'+(pn.curioso||0)+'</b></div>'
+      + '<div class="wa-rep-row"><span>⚪ Otros (proveedores, personal)</span><b>'+(pn.otro||0)+'</b></div>'
+      + '<div class="wa-rep-row"><span>✅ Clientes que ya compraron antes</span><b>'+(r.clientes_conocidos||0)+'</b></div>'
+    + '</div>'
+    + '<div class="wa-rep-s"><div class="tt">⏱ Tiempo de respuesta</div>'
+      + '<div class="wa-rep-row"><span>Mediana (la mitad se respondió en menos de)</span><b>'+waRepMin(r.resp_mediana_min)+'</b></div>'
+      + '<div class="wa-rep-row"><span>Respondidos en 15 min o menos</span><b>'+(r.resp_en_15min_pct==null?'—':r.resp_en_15min_pct+'%')+'</b></div>'
+      + '<div class="wa-rep-row"><span>Consultas sin responder</span><b style="color:'+(r.resp_sin_responder?'var(--red)':'inherit')+';">'+(r.resp_sin_responder||0)+' de '+(r.resp_turnos||0)+'</b></div>'
+      + porAutor
+      + '<div style="font-size:11px;color:var(--t3);margin-top:5px;">Lo que se responde desde el celular no dice quién fue (mismo número). Respondiendo desde el sistema sí queda separado por persona.</div>'
+    + '</div>'
+    + '<div class="wa-rep-s"><div class="tt">📣 Anuncios: qué trajo cada uno</div>'+adsHtml+'</div>'
+    + '<div class="wa-rep-s"><div class="tt">🔧 Lo más pedido (candidatos a stock)</div>'+piezas+(vehs?'<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;">'+vehs+'</div>':'')+'</div>'
+    + '<div class="wa-rep-s"><div class="tt">📨 Presupuestos trabados (48 h+ sin seguimiento): '+(r.trabados_n||0)+'</div>'+(trab||'<div style="font-size:12.5px;color:var(--t3);">Ninguno 👌</div>')
+      + (r.trabados_n ? '<button type="button" class="btn btn-ghost" style="margin-top:7px;font-size:12px;" onclick="waFiltrar(\'seguimientos\')">📨 Ir a Seguimientos</button>' : '') + '</div>'
+    + '</div>';
+}
+
 function waRefrescarPanelIA(){
   var h = waHilos.find(function(x){return x.id===waHiloActivo;}); if(!h) return;
   var el = document.getElementById('wa-ia-panel'); if(!el) return;
