@@ -1947,6 +1947,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
 </nav>
 <div class="nav-menu" id="nav-menu-ops" data-grupo="ops">
   <a class="sb-item" data-page="cotchina" onclick="navIr('cotchina',this)"><span class="si">🇨🇳</span> Cotizaciones China</a>
+  <a class="sb-item" data-page="logistica" onclick="navIr('logistica',this)"><span class="si">🚚</span> Logística</a>
   <a class="sb-item" data-page="inventario" onclick="navIr('inventario',this)"><span class="si">📦</span> Inventario</a>
   <a class="sb-item" data-page="clientes" onclick="navIr('clientes',this)"><span class="si">👥</span> Clientes</a>
   <a class="sb-item" data-page="proveedores" onclick="navIr('proveedores',this)"><span class="si">🏭</span> Proveedores</a>
@@ -2686,6 +2687,35 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     <div id="tn-aviso"></div>
     <div id="tn-body"><div style="color:var(--t3)">Cargando…</div></div>
   </div>
+  <div class="page" id="page-logistica">
+    <style>
+    .lg-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .lg-h b{font-family:'Space Grotesk',sans-serif;font-size:20px;color:#fff}
+    .lg-h small{color:var(--t3);font-size:12.5px}
+    .lg-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+    .lg-k{background:var(--bg2);border:1px solid var(--brd);border-radius:12px;padding:10px 12px;cursor:pointer}
+    .lg-k.on{border-color:var(--blue);background:rgba(59,142,255,.12)}
+    .lg-k b{display:block;font-family:'Space Grotesk',sans-serif;font-size:22px;color:#fff}
+    .lg-k span{font-size:11.5px;color:var(--t3)}
+    .lg-row{display:grid;grid-template-columns:1fr auto;gap:10px;background:var(--bg2);border:1px solid var(--brd);border-left:4px solid var(--blue);border-radius:11px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+    .lg-row.rojo{border-left-color:var(--red)}
+    .lg-row b{color:var(--t1);font-size:13.5px}
+    .lg-row small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+    .lg-tit{font-family:'Space Grotesk',sans-serif;font-size:15px;color:#fff;margin:16px 0 8px}
+    .lg-bar{display:flex;gap:3px;margin:8px 0 2px;flex-wrap:wrap}
+    .lg-st{flex:1;min-width:62px;text-align:center;font-size:10.5px;color:var(--t4);padding:4px 2px;border-top:3px solid var(--bg4)}
+    .lg-st.ok{color:var(--t2);border-top-color:var(--green)}
+    .lg-st.act{color:#fff;font-weight:700;border-top-color:var(--blue)}
+    .lg-st i{display:block;font-style:normal;font-size:10px;color:var(--t3)}
+    .lg-trk{font-size:11.5px;color:var(--t3);margin-top:3px}
+    .lg-trk a{color:var(--blue)}
+    @media(max-width:900px){.lg-kpis{grid-template-columns:repeat(3,1fr)}}
+    </style>
+    <div class="lg-h"><b>🚚 Logística</b><small>Compras de afuera: de la compra al cliente. Se actualiza sola con eBay, AliExpress y el courier (16:27).</small>
+      <button type="button" class="btn btn-ghost" style="margin-left:auto;height:34px" onclick="lgCargar()">↻ Actualizar</button></div>
+    <div id="lg-root"><div class="as-vacio">Cargando…</div></div>
+  </div>
+
   <div class="page" id="page-inventario">
     <div class="pv-h">
       <input class="pv-buscar" id="inv-buscar" placeholder="🔍 Buscar por nombre, código OEM, vehículo o ubicación…" oninput="invPintar()">
@@ -5334,11 +5364,12 @@ function renderPiezasItems(){
                 if(t && t.entregado) return '<span style="font-size:11px;font-weight:700;color:var(--green);">✓ Entregado — ' + (t.ubicacion&&t.ubicacion!=='—'?t.ubicacion:'destino') + '</span>';
                 return '<span style="font-size:11px;font-weight:700;color:var(--cyan);">🚚 En camino</span>'; })()
              : '<span style="font-size:11px;color:var(--t3);">○ Sin comprar</span>')))))}
-            ${it.est ? `<span class="pz-est" title="Estado informado por Mercado Livre">ML: ${it.est}</span>` : ''}
+            ${it.est ? `<span class="pz-est" title="${it.cour||it.tr?'Estado de la logística':'Estado informado por Mercado Livre'}">${it.cour||it.tr?'📦':'ML:'} ${it.est}</span>` : ''}
           </div>
           ${etaPieza(it)}
         </div>
       </div>
+      ${lgBarra(it)}
       <div class="mg-bar">
         <span style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;">Margen</span>
         ${[20,30,40,50].map(m=>`<button type="button" class="mg-b ${it.mg===m?'on':''}" onclick="aplicarMargen(${i},${m})">+${m}%</button>`).join('')}
@@ -8625,7 +8656,7 @@ function gbBuscar(q){
   const palabras = term.split(/\s+/);
   gbRes = orders.filter(o=>{
     const t = gbTexto(o);
-    return palabras.every(w => t.includes(w));
+    return palabras.every(w => t.includes(w)) || lgTrackCoincide(o, term);
   });
 
   // El número exacto manda; después los que tienen saldo; después por fecha
@@ -11373,6 +11404,91 @@ function navPonerBadgeWA(n){
 setTimeout(navBadgeWA, 6000);
 setInterval(navBadgeWA, 60000);
 
+// ══════ LOGÍSTICA (14/12/2026): línea de vida por pieza comprada afuera ══════
+// Etapas: comprado → enviado (rastreo) → Miami → tránsito → para retirar (courier en CDE) → en el local → entregado.
+// Datos en cada pieza de orders.piezas_items: tr (rastreo), cour (courier), est (texto), log {etapa: fecha}.
+const LG_ETAPAS = [['comprado','🛒','Comprado'],['enviado','📮','Enviado'],['miami','🇺🇸','Miami'],['transito','✈️','Tránsito'],['cde','📦','Para retirar'],['local','🏪','En el local'],['entregado','✅','Entregado']];
+const LG_LIMITE = {enviado:8, miami:10, transito:7, cde:3}; // días que se tolera en cada etapa antes de marcar en rojo
+function lgEsExterior(it){
+  const pr = String(it.pr||'') + ' ' + String(it.nc||'');
+  if(/mercado|foz|ferro|local/i.test(pr) || it.mon === 'brl' || it.mon === 'gs') return !!(it.tr || it.log);
+  return true;
+}
+function lgEtapa(it){
+  const l = it.log || {};
+  if(it.env || l.entregado) return 'entregado';
+  if(it.loc || it.ll === true || it.ll === 'true' || l.local) return 'local';
+  if(l.cde) return 'cde';
+  if(l.transito) return 'transito';
+  if(l.miami) return 'miami';
+  if(l.enviado || it.tr) return 'enviado';
+  return 'comprado';
+}
+function lgFecha(f){ if(!f) return ''; const d = new Date(String(f).length <= 10 ? f + 'T12:00:00' : f); return isNaN(d) ? '' : d.toLocaleDateString('es-PY',{day:'2-digit',month:'2-digit'}); }
+function lgDias(f){ if(!f) return null; const d = new Date(String(f).length <= 10 ? f + 'T12:00:00' : f); return isNaN(d) ? null : Math.floor((Date.now() - d.getTime())/86400000); }
+function lgLinkTrack(tr){ return 'https://t.17track.net/es#nums=' + encodeURIComponent(tr); }
+function lgBarra(it){
+  if(!it || !(it.tr || it.log || it.cour)) return '';
+  const l = it.log || {}, et = lgEtapa(it), iAct = LG_ETAPAS.findIndex(e=>e[0]===et);
+  let h = '<div class="lg-bar">' + LG_ETAPAS.map((e,k)=>'<div class="lg-st '+(k<iAct?'ok':(k===iAct?'act':''))+'">'+e[1]+' '+e[2]+(l[e[0]]?'<i>'+lgFecha(l[e[0]])+'</i>':'')+'</div>').join('') + '</div>';
+  if(it.tr) h += '<div class="lg-trk">Rastreo <a href="'+lgLinkTrack(it.tr)+'" target="_blank" rel="noopener">'+esc(it.tr)+'</a>'+(it.cour?' · '+esc(it.cour):'')+'</div>';
+  return h;
+}
+function lgTrackCoincide(o, term){
+  const t = String(term||'').replace(/[\s.\-]/g,'').toUpperCase();
+  if(t.length < 8) return false;
+  let it = []; try { it = JSON.parse(o.piezas_items||'[]')||[]; } catch(e){}
+  return it.some(x=>{ const tr = String(x && x.tr || '').toUpperCase(); if(tr.length < 8) return false; const a = tr.slice(-12), b = t.slice(-12); return tr === t || t.endsWith(a) || tr.endsWith(b); });
+}
+let LG_FILTRO = 'todo', LG_PAQ = [];
+async function lgCargar(){
+  try { LG_PAQ = await sbFetch('/rest/v1/courier_paquetes?select=*&order=actualizado_en.desc&limit=400') || []; } catch(e){ LG_PAQ = []; }
+  lgPintar();
+}
+function lgPiezas(){
+  const out = [];
+  (orders||[]).forEach(o=>{
+    if(o.archivado || !['aprobado','comprado','listo-envio'].includes(o.estado)) return;
+    let it = []; try { it = JSON.parse(o.piezas_items||'[]')||[]; } catch(e){}
+    it.forEach((x,i)=>{
+      if(!x || !(x.c === true || x.c === 'true') || x.env) return;
+      if(!lgEsExterior(x)) return;
+      const et = lgEtapa(x); if(et === 'entregado') return;
+      const l = x.log || {};
+      const desde = l[et] || (et==='comprado' ? x.fcompra : null) || x.fcompra || o.fecha_pedido;
+      const dias = lgDias(desde);
+      out.push({o, i, x, et, dias, rojo: LG_LIMITE[et] != null && dias != null && dias > LG_LIMITE[et]});
+    });
+  });
+  return out;
+}
+function lgPintar(){
+  const root = document.getElementById('lg-root'); if(!root) return;
+  const pz = lgPiezas();
+  const cnt = k => pz.filter(p=>p.et===k).length;
+  const kp = [['todo','Todo',pz.length],['comprado','🛒 Sin rastreo',cnt('comprado')],['enviado','📮 Enviado',cnt('enviado')],['miami','🇺🇸 En Miami',cnt('miami')],['transito','✈️ En tránsito',cnt('transito')],['cde','📦 Para retirar',cnt('cde')]];
+  let h = '<div class="lg-kpis">' + kp.map(k=>'<div class="lg-k'+(LG_FILTRO===k[0]?' on':'')+'" onclick="LG_FILTRO=\''+k[0]+'\';lgPintar()"><b>'+k[2]+'</b><span>'+k[1]+'</span></div>').join('') + '</div>';
+  const rojos = pz.filter(p=>p.rojo).length;
+  if(rojos) h += '<div style="color:var(--red);font-size:13px;margin-bottom:8px;">⚠️ ' + rojos + ' trabadas: pasaron más días de lo normal en su etapa.</div>';
+  const lista = pz.filter(p=>LG_FILTRO==='todo' || p.et===LG_FILTRO)
+    .sort((a,b)=> (b.rojo-a.rojo) || (LG_ETAPAS.findIndex(e=>e[0]===b.et) - LG_ETAPAS.findIndex(e=>e[0]===a.et)) || ((b.dias||0)-(a.dias||0)));
+  const nomE = Object.fromEntries(LG_ETAPAS.map(e=>[e[0], e[1]+' '+e[2]]));
+  h += lista.length ? lista.map(p=>{
+    const o = p.o, x = p.x;
+    return '<div class="lg-row'+(p.rojo?' rojo':'')+'" onclick="goKanban();setTimeout(function(){openOrder(\''+o.id+'\')},150)">'
+      + '<div style="min-width:0"><b>'+esc(x.d||'Pieza')+'</b><small>'+esc((o.numero_pedido||o.numero||'')+' · '+(o.cliente_nombre||'')+' · '+[o.marca,o.modelo].filter(Boolean).join(' '))+' · '+esc(x.pr||'')+'</small>'
+      + (x.tr ? '<div class="lg-trk">'+esc(x.tr)+(x.cour?' · '+esc(x.cour):'')+'</div>' : '<div class="lg-trk" style="color:var(--amber)">Sin número de rastreo todavía</div>') + '</div>'
+      + '<div style="text-align:right;white-space:nowrap"><b>'+nomE[p.et]+'</b><small>'+(p.dias!=null?(p.dias===0?'hoy':'hace '+p.dias+' d'):'')+'</small></div>'
+      + '</div>';
+  }).join('') : '<div class="as-vacio">Nada en esta etapa ✅</div>';
+  const sinPed = (LG_PAQ||[]).filter(c=>c.asignacion!=='asignado' && c.asignacion!=='personal' && c.estado!=='Entregado');
+  if(sinPed.length){
+    h += '<div class="lg-tit">📦 En el courier sin pedido asignado ('+sinPed.length+')</div>';
+    h += sinPed.map(c=>'<div class="lg-row'+(c.estado==='Ciudad del Este'?' rojo':'')+'" style="cursor:default"><div><b>'+esc(c.tracking)+'</b><small>'+esc(c.courier==='cdebox'?'CDE Box':(c.courier==='globalbox'?'Global Box':c.courier))+' · '+(c.peso_kg||'?')+' kg · US$ '+(c.precio_usd||'?')+'</small><div class="lg-trk">Decile a Claude a qué pedido corresponde, o lo une solo cuando aparezca el rastreo en la compra.</div></div><div style="text-align:right"><b>'+esc(c.estado||'')+'</b><small>'+(c.fecha_llegada?lgFecha(c.fecha_llegada):'')+'</small></div></div>').join('');
+  }
+  root.innerHTML = h;
+}
+
 function showPage(id, el){
   try { navCerrar(); } catch(e){}
   if(id==='asistente'){ // el Asistente se unificó dentro del Centro de Control (14/12/2026)
@@ -11390,7 +11506,7 @@ function showPage(id, el){
   document.getElementById('page-'+id).classList.add('active');
   if(el) el.classList.add('active');
   try { navMarcarGrupo(id); } catch(e){}
-  const titles = {control:'Centro de <span>Control</span>',kanban:'Tablero <span>Kanban</span>',financiero:'Control <span>Financiero</span>',finanalisis:'Control <span>Financiero</span>',fincaja:'Control <span>Financiero</span>',clientes:'Base de <span>Clientes</span>',proveedores:'<span>Proveedores</span>',config:'<span>Configuración</span>',mapa:'Mapa <span>Mundial</span>',catalogo:'Base de <span>Precios</span>',inventario:'<span>Inventario</span>',mapasistema:'Mapa del <span>sistema</span>',contenido:'<span>Contenido</span> · Instagram',tiendaweb:'Tienda <span>web</span>',asistente:'Asistente <span>Gonbel</span>',cotchina:'Cotizaciones <span>China</span>'};
+  const titles = {control:'Centro de <span>Control</span>',kanban:'Tablero <span>Kanban</span>',financiero:'Control <span>Financiero</span>',finanalisis:'Control <span>Financiero</span>',fincaja:'Control <span>Financiero</span>',clientes:'Base de <span>Clientes</span>',proveedores:'<span>Proveedores</span>',config:'<span>Configuración</span>',mapa:'Mapa <span>Mundial</span>',catalogo:'Base de <span>Precios</span>',inventario:'<span>Inventario</span>',logistica:'<span>Logística</span>',mapasistema:'Mapa del <span>sistema</span>',contenido:'<span>Contenido</span> · Instagram',tiendaweb:'Tienda <span>web</span>',asistente:'Asistente <span>Gonbel</span>',cotchina:'Cotizaciones <span>China</span>'};
   const pt = document.getElementById('page-title'); if(pt) pt.innerHTML = titles[id]||id;
   if(id==='control') renderControl();
   if(id==='gonbelfin') renderGonbelFin();
@@ -11398,6 +11514,7 @@ function showPage(id, el){
   if(id==='clientes') renderClientes();
   if(id==='proveedores'){ try { renderProveedores(); } catch(e){} try { pvCargar(); } catch(e){} }
   if(id==='inventario') invCargar();
+  if(id==='logistica') lgCargar();
   if(id==='cotchina') ccCargar();
   if(id==='mapasistema') msPintar();
   if(id==='contenido') ctCargar();
@@ -12110,6 +12227,13 @@ const MS_FASES = [
   ]},
 
   {n:2, t:'Dinero y control', color:'#3B8EFF', mods:[
+    {i:'\uD83D\uDE9A', n:'Log\u00EDstica (compras de afuera)', e:'activo', p:70, d:[
+      'NUEVO 14/12/2026 \u2014 L\u00EDnea de vida por pieza: comprado \u2192 enviado (rastreo) \u2192 Miami \u2192 tr\u00E1nsito \u2192 para retirar (courier) \u2192 en el local \u2192 entregado. Campos en piezas_items: tr, cour, est, log {etapa: fecha}',
+      'Pantalla \uD83D\uDE9A Log\u00EDstica (men\u00FA Operaciones): todo lo que viene de afuera por etapa, d\u00EDas en cada una, en rojo lo trabado, y paquetes del courier sin pedido',
+      'Buscador global: pegar el rastreo (o sus \u00FAltimos d\u00EDgitos, aunque el courier le agregue prefijos) abre el pedido',
+      'Tabla courier_paquetes (CDE Box / Global Box: rastreo, estado, peso, US$, pedido asignado, costo en Gs). Funciones SQL pieza_merge y usd_gs_en',
+      'Tarea programada 16:27 (Mac de Lucas): lee CDE Box y Global Box, une por rastreo, carga el costo del courier (US$ del panel \u00D7 BCP del d\u00EDa) en flete_courier_gs y avisa lo listo para retirar'
+    ]},
     {i:'\uD83C\uDF9B', n:'Centro de Control', e:'activo', p:95, d:[
       'Compras en camino, falta enviar, paquetes del exterior',
       'Avisos de Mercado Livre y preguntas',
