@@ -5370,6 +5370,7 @@ function renderPiezasItems(){
         </div>
       </div>
       ${lgBarra(it)}
+      <div class="pz-peso" id="pz-peso-${i}"></div>
       <div class="mg-bar">
         <span style="font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;">Margen</span>
         ${[20,30,40,50].map(m=>`<button type="button" class="mg-b ${it.mg===m?'on':''}" onclick="aplicarMargen(${i},${m})">+${m}%</button>`).join('')}
@@ -5431,6 +5432,40 @@ function renderPiezasItems(){
   llenarMLTarget();
   calcPiezasTotal();
   if(!cargandoPedido) scheduleAutoSave(700);
+  pzPesosCargar();
+}
+
+// ══════ BASE DE PESOS (15/12/2026): cuánto pesó y cuánto costó el courier la última vez que trajimos una pieza igual ══════
+const PZ_PESOS_CACHE = {};
+let pzPesosTimer = null;
+function pzPesosCargar(){
+  clearTimeout(pzPesosTimer);
+  pzPesosTimer = setTimeout(async ()=>{
+    const marca = (document.getElementById('f-marca')||{}).value || '';
+    const modelo = (document.getElementById('f-modelo')||{}).value || '';
+    for(let i=0; i<(piezasItems||[]).length; i++){
+      const it = piezasItems[i], el = document.getElementById('pz-peso-'+i);
+      const d = String(it && it.d || '').trim();
+      if(!el) continue;
+      if(d.length < 4){ el.innerHTML=''; continue; }
+      const k = (d+'|'+marca+'|'+modelo).toLowerCase();
+      if(!(k in PZ_PESOS_CACHE)){
+        try { PZ_PESOS_CACHE[k] = await sbFetch('/rest/v1/rpc/pesos_buscar','POST',{p_pieza:d, p_marca:marca||null, p_modelo:modelo||null}); }
+        catch(e){ PZ_PESOS_CACHE[k] = null; }
+      }
+      const r = PZ_PESOS_CACHE[k], el2 = document.getElementById('pz-peso-'+i);
+      if(el2) el2.innerHTML = pzPesoHtml(r);
+    }
+  }, 500);
+}
+function pzPesoHtml(r){
+  if(!r || !r.veces) return '';
+  const u = r.ultimo, f = n => String(n).replace('.',',');
+  let h = '<div style="font-size:11.5px;color:var(--t3);margin:6px 0 2px;padding:6px 9px;border:1px dashed var(--brd);border-radius:8px;">📦 <b style="color:var(--t2)">Envío courier, por experiencia propia</b> · ';
+  if(u) h += 'La última vez: '+esc(u.pieza||'')+' '+esc([u.marca,u.modelo].filter(Boolean).join(' '))+' — <b style="color:var(--t1)">'+f(u.peso_kg)+' kg, US$ '+f(u.precio_usd)+'</b>'+(u.link?' <a href="'+esc(u.link)+'" target="_blank" rel="noopener" style="color:var(--blue)">compra</a>':'')+' · ';
+  h += esc(r.tipo)+': '+r.veces+(r.veces===1?' envío':' envíos')+(r.veces>1?', promedio '+f(r.kg_prom)+' kg ('+f(r.kg_min)+'–'+f(r.kg_max)+'), US$ '+f(r.usd_prom):'');
+  if(r.veces < 3) h += ' · <span style="color:var(--amber)">pocos datos, tomarlo como referencia</span>';
+  return h + '</div>';
 }
 // Regla de Lucas 17/11: un número es PRECIO solo si lleva moneda (Gs, ₲, R$, $, US$, USD, U$S, reales, dólares, guaraníes).
 // Un número SIN moneda es un CÓDIGO de pieza (OEM), ej. "33 32 6 881 781" o "8K0941043".
@@ -11428,17 +11463,24 @@ function lgFecha(f){ if(!f) return ''; const d = new Date(String(f).length <= 10
 function lgDias(f){ if(!f) return null; const d = new Date(String(f).length <= 10 ? f + 'T12:00:00' : f); return isNaN(d) ? null : Math.floor((Date.now() - d.getTime())/86400000); }
 function lgLinkTrack(tr){ return 'https://t.17track.net/es#nums=' + encodeURIComponent(tr); }
 function lgBarra(it){
-  if(!it || !(it.tr || it.log || it.cour)) return '';
+  if(!it || !(it.tr || it.log || it.cour || it.c === true || it.c === 'true')) return '';
   const l = it.log || {}, et = lgEtapa(it), iAct = LG_ETAPAS.findIndex(e=>e[0]===et);
   let h = '<div class="lg-bar">' + LG_ETAPAS.map((e,k)=>'<div class="lg-st '+(k<iAct?'ok':(k===iAct?'act':''))+'">'+e[1]+' '+e[2]+(l[e[0]]?'<i>'+lgFecha(l[e[0]])+'</i>':'')+'</div>').join('') + '</div>';
-  if(it.tr) h += '<div class="lg-trk">Rastreo <a href="'+lgLinkTrack(it.tr)+'" target="_blank" rel="noopener">'+esc(it.tr)+'</a>'+(it.cour?' · '+esc(it.cour):'')+'</div>';
+  const trs = lgTrs(it);
+  if(trs.length) h += '<div class="lg-trk">'+(trs.length>1?'Rastreos ('+trs.length+'): ':'Rastreo ')+trs.map(t=>'<a href="'+lgLinkTrack(t)+'" target="_blank" rel="noopener">'+esc(t)+'</a>').join(' · ')+(it.cour?' · '+esc(it.cour):'')+(it.est?' · '+esc(it.est):'')+'</div>';
+  else if(!(it.env || it.loc || it.ll === true || it.ll === 'true')) h += '<div class="lg-trk" style="color:var(--amber)">⚠️ Comprada sin número de rastreo — se completa sola en el control de las 16:27</div>';
   return h;
+}
+function lgTrs(it){
+  const a = Array.isArray(it && it.trs) ? it.trs.slice() : [];
+  if(it && it.tr && !a.includes(it.tr)) a.unshift(it.tr);
+  return a.filter(Boolean).map(String);
 }
 function lgTrackCoincide(o, term){
   const t = String(term||'').replace(/[\s.\-]/g,'').toUpperCase();
   if(t.length < 8) return false;
   let it = []; try { it = JSON.parse(o.piezas_items||'[]')||[]; } catch(e){}
-  return it.some(x=>{ const tr = String(x && x.tr || '').toUpperCase(); if(tr.length < 8) return false; const a = tr.slice(-12), b = t.slice(-12); return tr === t || t.endsWith(a) || tr.endsWith(b); });
+  return it.some(x=> lgTrs(x).some(tr0=>{ const tr = tr0.toUpperCase(); if(tr.length < 8) return false; const a = tr.slice(-12), b = t.slice(-12); return tr === t || t.endsWith(a) || tr.endsWith(b); }));
 }
 let LG_FILTRO = 'todo', LG_PAQ = [];
 async function lgCargar(){
@@ -11477,7 +11519,7 @@ function lgPintar(){
     const o = p.o, x = p.x;
     return '<div class="lg-row'+(p.rojo?' rojo':'')+'" onclick="goKanban();setTimeout(function(){openOrder(\''+o.id+'\')},150)">'
       + '<div style="min-width:0"><b>'+esc(x.d||'Pieza')+'</b><small>'+esc((o.numero_pedido||o.numero||'')+' · '+(o.cliente_nombre||'')+' · '+[o.marca,o.modelo].filter(Boolean).join(' '))+' · '+esc(x.pr||'')+'</small>'
-      + (x.tr ? '<div class="lg-trk">'+esc(x.tr)+(x.cour?' · '+esc(x.cour):'')+'</div>' : '<div class="lg-trk" style="color:var(--amber)">Sin número de rastreo todavía</div>') + '</div>'
+      + (lgTrs(x).length ? '<div class="lg-trk">'+lgTrs(x).map(esc).join(' · ')+(x.cour?' · '+esc(x.cour):'')+'</div>' : '<div class="lg-trk" style="color:var(--amber)">Sin número de rastreo todavía</div>') + '</div>'
       + '<div style="text-align:right;white-space:nowrap"><b>'+nomE[p.et]+'</b><small>'+(p.dias!=null?(p.dias===0?'hoy':'hace '+p.dias+' d'):'')+'</small></div>'
       + '</div>';
   }).join('') : '<div class="as-vacio">Nada en esta etapa ✅</div>';
@@ -12229,6 +12271,8 @@ const MS_FASES = [
   {n:2, t:'Dinero y control', color:'#3B8EFF', mods:[
     {i:'\uD83D\uDE9A', n:'Log\u00EDstica (compras de afuera)', e:'activo', p:70, d:[
       'NUEVO 14/12/2026 \u2014 L\u00EDnea de vida por pieza: comprado \u2192 enviado (rastreo) \u2192 Miami \u2192 tr\u00E1nsito \u2192 para retirar (courier) \u2192 en el local \u2192 entregado. Campos en piezas_items: tr, cour, est, log {etapa: fecha}',
+      '15/12: todas las compras de eBay/Amazon/AliExpress/ML se guardan en compras_externas con su rastreo (clave \u00FAnica origen|orden|\u00EDtem). compra_asignar(compra, pedido, pieza) une la compra a la pieza (varios rastreos por pieza en trs). logistica_cruzar() cruza los rastreos con CDE Box, avanza la etapa y carga el costo del courier al llegar a CDE',
+      'Base de pesos (15/12): tabla pesos_envio (pieza, tipo normalizado con pieza_tipo(), veh\u00EDculo, peso real, US$ y Gs del courier, link). Se llena sola con pesos_registrar() al final de logistica_cruzar(); las cajas con varias piezas quedan marcadas \"combinada\" y no cuentan en promedios. En cada pieza del pedido: \uD83D\uDCE6 la \u00FAltima vez que trajimos una igual + promedio del tipo (pesos_buscar)',
       'Pantalla \uD83D\uDE9A Log\u00EDstica (men\u00FA Operaciones): todo lo que viene de afuera por etapa, d\u00EDas en cada una, en rojo lo trabado, y paquetes del courier sin pedido',
       'Buscador global: pegar el rastreo (o sus \u00FAltimos d\u00EDgitos, aunque el courier le agregue prefijos) abre el pedido',
       'Tabla courier_paquetes (CDE Box / Global Box: rastreo, estado, peso, US$, pedido asignado, costo en Gs). Funciones SQL pieza_merge y usd_gs_en',
