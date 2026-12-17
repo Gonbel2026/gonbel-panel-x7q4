@@ -711,6 +711,9 @@ body.solo-lectura .btn-primary[onclick*="gsNuevoGasto"]{display:inline-flex !imp
 .mtab-btn:hover{color:var(--t1);}
 .mtab-btn.active{color:var(--blue);border-bottom-color:var(--blue);}
 .ficha-oculto{display:none !important;}
+.bp-fotos{flex-basis:100%;display:flex;gap:6px;align-items:center;margin:4px 0 2px 34px;flex-wrap:wrap;}
+.bp-fotos img{width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--brd);background:#fff;cursor:zoom-in;}
+.bp-fotos span{font-size:11px;color:var(--t3);}
 #seg-sec{display:none !important;}
 .mtab-aviso{margin-left:auto;align-self:center;flex-shrink:0;border:1px solid rgba(34,217,122,.35);color:var(--green);border-radius:9px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;}
 .mtab-aviso.warn{border-color:rgba(245,166,35,.5);color:var(--amber);}
@@ -5968,7 +5971,7 @@ function openBigEdit(targetId, title){
   if(fc) fc.style.display = esPiezas ? 'inline-flex' : 'none';
   if(fw) fw.style.display = esPiezas ? 'inline-flex' : 'none';
   if(esPiezas){
-    bpStaging = piezasItems.map(x=>{ const q = parseInt(x.q,10) || 1; return {d:x.d||'', q, cb: parseFloat(x.cbu) || (q > 1 ? Math.round((parseFloat(x.cb || x.cr) || 0)/q) : (x.cb || x.cr || 0)), mon: x.mon||'gs', valOrig: x.valOrig ?? null, calidad: x.calidad || null, mg: x.mg || null, sinMargen: !!x.sinMargen, modo: x.modo || 'costo', fecha: x.fechaEntrega || null, ultimoParseo: x.cb || null, ventaManual: x.ventaManual || ((!x.mg && !x.sinMargen && parseFloat(x.p)>0) ? Math.round(parseFloat(x.p)/q) : null), monVenta: x.monVenta||'gs', ventaOrig: x.ventaOrig ?? null, proveedorManual: x.proveedorManual || null, linkCompra: x.linkCompra || null, proveedorNoAsignar: x.proveedorNoAsignar || false, oem: x.oem || null, elegido: x.elegido || null, resultadosBusqueda: x.resultadosBusqueda || null}; });
+    bpStaging = piezasItems.map(x=>{ const q = parseInt(x.q,10) || 1; return {d:x.d||'', q, cb: parseFloat(x.cbu) || (q > 1 ? Math.round((parseFloat(x.cb || x.cr) || 0)/q) : (x.cb || x.cr || 0)), mon: x.mon||'gs', valOrig: x.valOrig ?? null, calidad: x.calidad || null, mg: x.mg || null, sinMargen: !!x.sinMargen, modo: x.modo || 'costo', fecha: x.fechaEntrega || null, ultimoParseo: x.cb || null, ventaManual: x.ventaManual || ((!x.mg && !x.sinMargen && parseFloat(x.p)>0) ? Math.round(parseFloat(x.p)/q) : null), monVenta: x.monVenta||'gs', ventaOrig: x.ventaOrig ?? null, proveedorManual: x.proveedorManual || null, linkCompra: x.linkCompra || null, proveedorNoAsignar: x.proveedorNoAsignar || false, oem: x.oem || null, elegido: x.elegido || null, resultadosBusqueda: x.resultadosBusqueda || null, fotosCot: x.fotosCot || null}; });
     bpRenderLista();
   }
   document.getElementById('bigedit-overlay').classList.add('open');
@@ -6023,7 +6026,8 @@ function bpActualizar(){
       proveedorNoAsignar: prev?.proveedorNoAsignar || false,
       oem: x.oem || prev?.oem || null,
       q: x.q || prev?.q || 1,
-      elegido: prev?.elegido || null
+      elegido: prev?.elegido || null,
+      fotosCot: prev?.fotosCot || null
     };
   });
   bpVivo();
@@ -7298,6 +7302,7 @@ function bpRenderLista(){
         ${BP_CALIDADES.map(c=>`<button type="button" class="bp-cal ${it.calidad===c.k?'on':''}" onclick="bpElegirCalidad(${i},'${c.k}')">${c.n}</button>`).join('')}
       </div>
       <button type="button" class="bp-x" onclick="bpStaging.splice(${i},1);bpRenderLista();bpVivo();">✕</button>
+      ${(it.fotosCot||[]).length ? `<div class="bp-fotos" title="Fotos elegidas al cotizar — se mandan con el presupuesto por WhatsApp">${it.fotosCot.map(u=>`<img src="${String(u).replace(/"/g,'&quot;')}" onclick="window.open(this.src,'_blank')">`).join('')}<span>📸 ${it.fotosCot.length} foto${it.fotosCot.length===1?'':'s'} para el cliente</span></div>` : ''}
       ${it.ventaManual
         ? `<div class="bp-mgrow"><span class="bp-mg-lbl" style="color:var(--green);">🏷️ Venta manual fija</span><span class="bp-mg-venta">Gs ${fmtNum(it.ventaManual)}</span><button type="button" class="bp-mg-x" onclick="bpQuitarVentaManual(${i})" title="Volver a calcular con margen desde el costo">✕ Quitar</button></div>`
         : `<div class="bp-mgrow">
@@ -21931,10 +21936,19 @@ async function waEnviarPresuSistema(tel, txt){
   try { var r = await sbFetch('/rest/v1/wa_hilos?wa_id=eq.'+encodeURIComponent(tel)+'&select=id,nombre,ultimo_entrante_en,order_id&limit=1'); h = r && r[0]; } catch(e){}
   if(!h || !h.ultimo_entrante_en) return false;
   if(Date.now() - new Date(h.ultimo_entrante_en).getTime() > 23.5*3600000) return false;
-  if(!confirm('¿Mandar el presupuesto directo al chat de '+(h.nombre||tel)+' desde el sistema?\n\nAceptar = se envía ya · Cancelar = abrir WhatsApp con el texto escrito')) return false;
+  var fotos = [];
+  try { (piezasItems||[]).forEach(function(x){ if(parseFloat(x.p)>0 || parseFloat(x.pu)>0) (x.fotosCot||[]).forEach(function(u){ if(u && fotos.indexOf(u)<0) fotos.push(u); }); }); } catch(e){}
+  if(!confirm('¿Mandar el presupuesto directo al chat de '+(h.nombre||tel)+' desde el sistema?'+(fotos.length?'\n\nVan también '+fotos.length+' foto'+(fotos.length===1?'':'s')+' de las piezas.':'')+'\n\nAceptar = se envía ya · Cancelar = abrir WhatsApp con el texto escrito')) return false;
   try {
     await sbFetch('/functions/v1/wa-enviar','POST',{hilo_id: h.id, texto: txt, autor: currentUser ? currentUser.role : 'lucas'});
   } catch(e){ showToast('No se pudo enviar desde el sistema — abro WhatsApp','error'); return false; }
+  var fallaron = 0;
+  for (var fi = 0; fi < fotos.length; fi++) {
+    try {
+      await sbFetch('/functions/v1/wa-enviar','POST',{hilo_id: h.id, tipo: 'imagen', media_url: fotos[fi], media_mime: 'image/jpeg', media_nombre: 'pieza.jpg', autor: currentUser ? currentUser.role : 'lucas'});
+    } catch(e){ fallaron++; }
+  }
+  if(fallaron) showToast('⚠️ '+fallaron+' foto'+(fallaron===1?'':'s')+' no se pudo mandar','error');
   try {
     if(currentOrder && currentOrder.id){
       var ahora = new Date().toISOString();
