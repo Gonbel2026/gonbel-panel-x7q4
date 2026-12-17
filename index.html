@@ -710,6 +710,24 @@ body.solo-lectura .btn-primary[onclick*="gsNuevoGasto"]{display:inline-flex !imp
 .mtab-btn{background:none;border:none;border-bottom:2px solid transparent;color:var(--t3);font-size:13px;font-weight:600;padding:13px 14px;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;}
 .mtab-btn:hover{color:var(--t1);}
 .mtab-btn.active{color:var(--blue);border-bottom-color:var(--blue);}
+.ficha-oculto{display:none !important;}
+#seg-sec{display:none !important;}
+.mtab-aviso{margin-left:auto;align-self:center;flex-shrink:0;border:1px solid rgba(34,217,122,.35);color:var(--green);border-radius:9px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;}
+.mtab-aviso.warn{border-color:rgba(245,166,35,.5);color:var(--amber);}
+#modal:not(.mav-abierto) #modal-avisos, #modal:not(.mav-abierto) #mav-pz{display:none !important;}
+#mav-pz .mav-it{border:1px solid rgba(245,166,35,.3);background:rgba(245,166,35,.07);border-radius:11px;padding:9px 12px;margin:0 0 7px;font-size:12.5px;color:var(--t1);}
+.mtab-badge:empty{display:none;}
+.mf-tot{margin-right:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--t3);}
+.mtab-aviso{position:sticky;right:0;z-index:2;background-color:var(--bg2);background-image:linear-gradient(rgba(34,217,122,.12),rgba(34,217,122,.12));box-shadow:-12px 0 10px var(--bg2);}
+.mtab-aviso.warn{background-image:linear-gradient(rgba(245,166,35,.16),rgba(245,166,35,.16));}
+@media (max-width:700px){
+  #modal .modal-footer{flex-wrap:wrap;}
+  #modal .mf-tot{flex-basis:100%;justify-content:space-between;margin:0 0 4px;}
+  #modal .modal-footer > button{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;font-size:12.5px;}
+  #modal .modal-footer > .autosave-ind{display:none;}
+}
+.mf-tot b{font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--t1);margin-left:4px;}
+.mf-tot span:last-child b{color:var(--green);}
 .mtab-badge{font-size:10px;font-weight:700;background:rgba(59,142,255,.18);color:var(--blue);border-radius:6px;padding:2px 6px;}
 .mtab-badge.warn{background:rgba(245,166,35,.18);color:var(--amber);}
 .mtab-badge.ok{background:rgba(34,217,122,.18);color:var(--green);}
@@ -3409,7 +3427,9 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     <button type="button" class="mtab-btn" data-t="financiero" onclick="setMTab('financiero')">💰 Financiero <span class="mtab-badge" id="mtb-fin"></span></button>
     <button type="button" class="mtab-btn" data-t="cliente" onclick="setMTab('cliente')">👤 Cliente</button>
     <button type="button" class="mtab-btn" data-t="vehiculo" onclick="setMTab('vehiculo')">🚗 Vehículo</button>
-    <button type="button" class="mtab-btn" data-t="todo" onclick="setMTab('todo')">👁 Ver todo</button>
+    <button type="button" class="mtab-btn" data-t="fotos" onclick="setMTab('fotos')">📸 Fotos <span class="mtab-badge" id="mtb-fotos"></span></button>
+    <button type="button" class="mtab-btn" data-t="seguimiento" onclick="setMTab('seguimiento')">🚚 Seguimiento</button>
+    <button type="button" class="mtab-aviso ok" id="mtab-aviso" onclick="mavisoVer()" title="Todo en orden">✅</button>
   </div>
   <div class="msum" id="msum"></div>
   <div class="modal-body">
@@ -3418,7 +3438,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     <div class="modal-section mtab-pane" data-tab="piezas">
       <div class="modal-sec-title">Estado del pedido</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select class="move-select" id="modal-estado" onchange="updateCardColor()">
+        <select class="move-select" id="modal-estado" onchange="updateCardColor();try{mavisoPintar()}catch(e){}">
           <option value="entrante">📥 Pedidos Entrantes</option>
           <option value="busqueda-joaco">🔍 En Búsqueda — Joaquín</option>
           <option value="busqueda-lucas">🔍 En Búsqueda — Lucas</option>
@@ -3437,6 +3457,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     </div>
 
     <div id="modal-avisos" style="display:none;margin:0 0 4px;"></div>
+    <div id="mav-pz"></div>
 
     <!-- Cliente -->
     <div class="modal-section mtab-pane" data-tab="cliente">
@@ -3505,7 +3526,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     </div>
 
     <!-- Seguimiento programado al cliente (pedido por Lucas 05/12) -->
-    <div class="modal-section mtab-pane" data-tab="piezas" id="seg-sec" style="display:none">
+    <div class="modal-section" id="seg-sec" style="display:none">
       <div class="modal-sec-title">📅 Seguimiento al cliente</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
         <div class="field" style="margin:0"><label>Escribirle el</label><input id="seg-fecha" type="datetime-local"></div>
@@ -3547,7 +3568,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
         <textarea id="f-notas" readonly onclick="openBigEdit('f-notas','📝 Notas internas')" style="min-height:50px;cursor:pointer;font-size:14px;line-height:1.6;" placeholder="Clic acá para escribir en ventana grande..."></textarea>
       </div>
       <div class="field full" style="margin-top:6px;">
-        <div id="brl-box" class="brl-box" style="display:none;">
+        <div id="brl-box" class="brl-box ficha-oculto" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
               <div style="font-size:12px;font-weight:700;color:var(--green);">💲 Costo calculado desde piezas</div>
@@ -3559,9 +3580,8 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
             </div>
           </div>
         </div>
-        <label style="margin-top:12px;">💲 Detalle de piezas y precios</label>
-        <div style="font-size:11px;color:var(--t3);margin:-4px 0 10px;">Cargá cada pieza con su precio. El total se suma solo y define el Precio de Venta. ✓ = ya comprada.</div>
-        <button type="button" class="btn btn-primary" onclick="importarPiezas(true)" style="width:100%;justify-content:center;margin-bottom:10px;">⚡ Cargar automático desde la lista de arriba</button>
+        <div class="ficha-oculto">
+        <button type="button" class="btn btn-primary" onclick="importarPiezas(true)">⚡ Cargar automático desde la lista de arriba</button>
         <datalist id="dl-prov"><option>Mercado Livre</option><option>eBay</option><option>AliExpress</option><option>Amazon</option><option>Proveedor local</option><option>Brasil - Frontera</option></datalist>
         <datalist id="dl-condicion"><option>Original Nuevo</option><option>Usado Original</option><option>Alternativo</option></datalist>
         <div class="ml-paste">
@@ -3575,9 +3595,28 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
           <div style="font-size:10px;color:var(--t3);margin-top:8px;">Detecta el proveedor y el código, y marca la pieza como comprada.</div>
         </div>
         <div id="piezas-items"></div>
-        <button type="button" class="btn btn-ghost" onclick="addPiezaRow()" style="width:100%;justify-content:center;margin-top:2px;">+ Agregar pieza</button>
+        <button type="button" class="btn btn-ghost" onclick="addPiezaRow()">+ Agregar pieza</button>
         <div id="pz-resumen"></div>
-        <div class="fo-sec">
+        </div>
+        
+
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="generarPresupuesto()" style="flex:1;justify-content:center;min-width:180px;">📄 Generar presupuesto PDF</button>
+          <button type="button" onclick="abrirMensajes()" style="flex:1;justify-content:center;min-width:180px;background:#25D366;color:#04140a;font-weight:700;font-size:13px;padding:11px 16px;border-radius:10px;border:none;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:8px;">💬 Avisar al cliente por WhatsApp</button>
+        </div>
+        <div class="pz-total ficha-oculto" id="pz-total-box" style="display:none;">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;">Total del pedido</div>
+            <div style="font-size:11px;color:var(--t3);margin-top:3px;">Calculado automáticamente — no editable</div>
+          </div>
+          <div class="pz-total-val" id="pz-total">Gs 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fotos (pestaña propia, Lucas 17/12) -->
+    <div class="modal-section mtab-pane" data-tab="fotos" id="fotos-section">
+      <div class="fo-sec">
           <div class="fo-head">
             <span class="fo-tit">📸 Fotos del pedido</span>
             <span class="fo-n" id="fo-n">0</span>
@@ -3603,41 +3642,6 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
           </div>
           <div class="fo-grid" id="fo-grid"></div>
         </div>
-
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;background:rgba(34,217,122,.05);border:1px solid rgba(34,217,122,.22);border-radius:11px;padding:11px 14px;">
-          <span style="font-size:11px;font-weight:700;color:var(--green);">Aplicar margen a TODAS:</span>
-          ${''}
-          <button type="button" class="mg-b" onclick="margenTodas(20)">+20%</button>
-          <button type="button" class="mg-b" onclick="margenTodas(30)">+30%</button>
-          <button type="button" class="mg-b" onclick="margenTodas(40)">+40%</button>
-          <button type="button" class="mg-b" onclick="margenTodas(50)">+50%</button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;">
-          <span style="font-size:11.5px;color:var(--t3);">Buscar todas en:</span>
-          <button type="button" id="bs-todas-ml" class="bs-chip" onclick="setBuscadorTodas('ml')">🇧🇷 Mercado Livre</button>
-          <button type="button" id="bs-todas-ebay" class="bs-chip" onclick="setBuscadorTodas('ebay')">🇺🇸 eBay</button>
-          <span style="flex:1;"></span>
-          <button type="button" class="btn btn-ghost" onclick="buscarPreciosPiezas()">🔎 Buscar precios</button>
-        </div>
-        <div style="font-size:10.5px;color:var(--t3);margin-top:6px;">Cada pieza puede buscarse en un lado distinto: tocá el país en su fila.</div>
-        <div style="font-size:10px;color:var(--t3);margin-top:5px;text-align:center;">Mercado Livre cerró el acceso a esta búsqueda para apps externas en 2026. Buscá manualmente en su web y pegá el link en "Registrar una compra" arriba.</div>
-        <div style="font-size:10.5px;color:var(--t3);margin-top:7px;text-align:center;">Traduce al portugués, usa marca/modelo/año del pedido y calcula flete al CEP 85868-030.</div>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="generarPresupuesto()" style="flex:1;justify-content:center;min-width:180px;">📄 Generar presupuesto PDF</button>
-          <button type="button" class="btn btn-ghost" onclick="copiarLinkSeguimiento()" style="flex:1;justify-content:center;min-width:180px;">🔗 Link de seguimiento del cliente</button>
-          <button type="button" class="btn btn-ghost" onclick="segVerPedido(currentOrder)" style="flex:1;justify-content:center;min-width:140px;">📍 Ver dónde está</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;">
-          <button type="button" onclick="abrirMensajes()" style="flex:1;justify-content:center;min-width:180px;background:#25D366;color:#04140a;font-weight:700;font-size:13px;padding:11px 16px;border-radius:10px;border:none;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:8px;">💬 Avisar al cliente por WhatsApp</button>
-        </div>
-        <div class="pz-total" id="pz-total-box" style="display:none;">
-          <div>
-            <div style="font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;">Total del pedido</div>
-            <div style="font-size:11px;color:var(--t3);margin-top:3px;">Calculado automáticamente — no editable</div>
-          </div>
-          <div class="pz-total-val" id="pz-total">Gs 0</div>
-        </div>
-      </div>
     </div>
 
     <!-- Financiero -->
@@ -3700,8 +3704,12 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
     </div>
 
     <!-- Seguimiento -->
-    <div class="modal-section mtab-pane" data-tab="piezas" id="seg-section">
-      <div class="modal-sec-title">📅 Seguimiento</div>
+    <div class="modal-section mtab-pane" data-tab="seguimiento" id="seg-section">
+      <div class="modal-sec-title">🚚 Seguimiento y logística</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="btn btn-ghost" onclick="segVerPedido(currentOrder)" style="flex:1;justify-content:center;min-width:140px;">📍 Ver dónde está</button>
+        <button type="button" class="btn btn-ghost" onclick="copiarLinkSeguimiento()" style="flex:1;justify-content:center;min-width:180px;">🔗 Link de seguimiento del cliente</button>
+      </div>
       <div class="form-grid">
         <div class="field"><label>Fecha del pedido</label><input id="f-fecha-pedido" type="date"></div>
         <div class="field"><label>Fecha estimada de llegada</label><input id="f-fecha-eta" type="date"></div>
@@ -3774,6 +3782,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
 
   </div>
   <div class="modal-footer">
+    <div class="mf-tot" id="mf-tot"><span>Costo <b id="mf-costo">Gs 0</b></span><span>Total pedido <b id="mf-total">Gs 0</b></span></div>
     <button class="btn-delete" id="btn-delete-order" onclick="deleteOrder()" style="display:none">🗑 Eliminar</button>
     <button class="modal-close" onclick="closeModal()">Cancelar</button>
     <span id="autosave-indicator" class="autosave-ind"></span>
@@ -5783,9 +5792,55 @@ function aplicarCostoBRL(){
   showToast('✅ Costo cargado: Gs ' + fmtNum(g),'success');
 }
 
+// Aviso de la barra de pestañas (Lucas 17/12): ⚠️ con número si algo pide atención, ✅ si está todo en orden
+let MAVISO = [];
+function mavisoPintar(){
+  const b = document.getElementById('mtab-aviso'); if(!b) return;
+  const est = (document.getElementById('modal-estado')||{}).value || '';
+  const venta = ['aprobado','comprado','listo-envio','entregado'].includes(est);
+  const items = (typeof piezasItems!=='undefined' ? piezasItems : []) || [];
+  const reales = items.filter(x => (x.d||'').trim() && !/^valor$/i.test((x.d||'').trim()));
+  const av = [];
+  if(venta){
+    const pend = reales.filter(x=>!x.c);
+    if(pend.length) av.push('🛒 Falta comprar ('+pend.length+'): ' + pend.map(x=>x.d).join(', '));
+    const loc = reales.filter(x=>x.loc && !x.env);
+    if(loc.length) av.push('📍 En el local, falta enviar ('+loc.length+'): ' + loc.map(x=>x.d).join(', '));
+  } else if(est && est !== 'devolucion'){
+    const sinCosto = reales.filter(x=>!(parseFloat(x.cb)>0 || parseFloat(x.cbrl)>0 || parseFloat(x.cr)>0));
+    if(sinCosto.length) av.push('💲 Falta cotizar ('+sinCosto.length+'): ' + sinCosto.map(x=>x.d).join(', '));
+  }
+  let gen = [];
+  try { if(typeof currentOrder!=='undefined' && currentOrder && currentOrder.id && typeof avisosDe==='function') gen = avisosDe(currentOrder) || []; } catch(e){}
+  MAVISO = av.concat(gen.map(a=>(a.ic||'⚠️')+' '+(a.titulo||'')));
+  const pzBox = document.getElementById('mav-pz');
+  if(pzBox) pzBox.innerHTML = av.map(t=>'<div class="mav-it">'+t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div>').join('');
+  b.className = 'mtab-aviso ' + (MAVISO.length ? 'warn' : 'ok');
+  b.textContent = MAVISO.length ? ('⚠️ ' + MAVISO.length) : '✅';
+  b.title = MAVISO.length ? MAVISO.join('\n') + '\n(tocá para ver)' : 'Todo en orden';
+  if(!MAVISO.length){ const md = document.getElementById('modal'); if(md) md.classList.remove('mav-abierto'); }
+}
+function mavisoVer(){
+  if(!MAVISO.length){ showToast('✅ Todo en orden en este pedido','success'); return; }
+  const md = document.getElementById('modal'); if(!md) return;
+  md.classList.toggle('mav-abierto');
+  if(md.classList.contains('mav-abierto')) md.scrollTop = 0;
+}
+function mfTotPintar(costo, total){
+  const c = document.getElementById('mf-costo'), t = document.getElementById('mf-total');
+  if(c) c.textContent = 'Gs ' + fmtNum(Math.round(costo||0));
+  if(t) t.textContent = 'Gs ' + fmtNum(Math.round(total||0));
+}
+
 function calcPiezasTotal(){
   if(!cargandoPedido) scheduleAutoSave(700);
   try{ calcCostoBRL(); }catch(e){}
+  try{
+    const _tasa = cotizacionBRL();
+    const _costo = piezasItems.filter(tieneCosto).reduce((s,x)=> s + costoItemTotal(x, _tasa), 0) || numVal('f-costo') || 0;
+    mfTotPintar(_costo, piezasItems.reduce((s,x)=>s+(parseFloat(x.p)||0),0));
+  }catch(e){}
+  try{ mavisoPintar(); }catch(e){}
   try{ pintarResumenModal(); }catch(e){}
   const box = document.getElementById('pz-total-box');
   // p = total de la línea (precio unitario × cantidad)
@@ -8314,6 +8369,7 @@ function foPintar(){
   const n = document.getElementById('fo-n');
   if(!grid) return;
   if(n) n.textContent = fotosPedido.length;
+  const nb = document.getElementById('mtb-fotos'); if(nb) nb.textContent = fotosPedido.length || '';
 
   const barra = document.getElementById('fo-filtros');
   if(barra){
@@ -9429,6 +9485,7 @@ function avItemHTML(a, conAccion, o){
   return `<div class="av-item ${a.nivel}"><div class="av-ic">${a.ic}</div><div style="flex:1;min-width:0;"><div class="av-tt">${avEsc(a.titulo)}</div>${a.detalle?`<div class="av-dt">${avEsc(a.detalle)}</div>`:''}</div>${accion}${borrar}</div>`;
 }
 function avPintarModal(o){
+  setTimeout(()=>{ try{ mavisoPintar(); }catch(e){} }, 0);
   const box = document.getElementById('modal-avisos'); if(!box) return;
   const av = avisosDe(o);
   if(!av.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
@@ -10163,7 +10220,7 @@ function clearModal(){
   document.getElementById('f-cliente-tipo').value = '';
   { const cz=document.getElementById('f-cotizar-china'); if(cz) cz.checked=false; fotosPedido=[]; (fotosPendientes||[]).forEach(f=>{try{URL.revokeObjectURL(f.url)}catch(e){}}); fotosPendientes=[]; const rs=document.getElementById('ref-strip'); if(rs){rs.style.display='none';rs.innerHTML='';} try{ foPintar(); }catch(e){} }
   { const fv = document.getElementById('f-vendedor'); if(fv) fv.value = vendedorDeUsuario(); }
-  { const ma = document.getElementById('modal-avisos'); if(ma){ ma.style.display = 'none'; ma.innerHTML = ''; } }
+  { const ma = document.getElementById('modal-avisos'); if(ma){ ma.style.display = 'none'; ma.innerHTML = ''; } const md = document.getElementById('modal'); if(md) md.classList.remove('mav-abierto'); }
   document.getElementById('modal-fecha-tag').textContent = '';
   crCargarDesdePedido(null);
   crClienteSel = null;
@@ -10261,10 +10318,12 @@ function setMTab(t){
   document.querySelectorAll('#modal .mtab-pane').forEach(s=>{
     let ver = (t === 'todo' || (' '+(s.dataset.tab||'')+' ').includes(' '+t+' '));
     if(s.id === 'hist-section' && !esAdmin()) ver = false;
+    if(s.id === 'cc-modal-sec' && !((document.getElementById('cc-modal-lista')||{}).innerHTML||'').trim()) ver = false;
     if(s.id === 'fin-section' && !esAdmin() && s.dataset.finBloqueado === '1') ver = false;
     s.style.display = ver ? 'flex' : 'none';
   });
   const m = document.getElementById('modal'); if(m) m.scrollTop = 0;
+  try{ mavisoPintar(); }catch(e){}
 }
 // Ficha limpia (Lucas 29/11): courier solo si se marca, cobro acordado solo en ventas sin pagar, notas solo si hay
 function fleteReqUI(){ const c=document.getElementById('f-flete-req'), d=document.getElementById('flete-det'); if(c&&d) d.style.display = c.checked ? 'grid' : 'none'; }
@@ -12329,7 +12388,10 @@ const MS_FASES = [
       'Resucit\u00f3 el buscador de Mercado Livre el 7/9',
       'Usa el Chrome real de Lucas: pasa donde el servidor no',
       'Lee 11 datos por anuncio: condici\u00f3n, vendidos, flete, vendedor',
-      'Sin proxy y sin costo mensual'
+      'Sin proxy y sin costo mensual',
+      'v1.2 (17/12/2026): bot\u00f3n \u201cCotizar en Gonbel\u201d en la ficha de ML y eBay. Lee precio, flete, plazo, vendedor y fotos; se elige pedido, pieza, margen y fotos a enviar. Guarda en cotizacion_opciones (funci\u00f3n cotizacion_guardar) y las fotos elegidas van al m\u00f3dulo de fotos del pedido. Requiere iniciar sesi\u00f3n en el popup',
+      '16/12/2026: la extensi\u00f3n vuelve a ver la cola (permiso m\u00ednimo para busquedas_pendientes, \u00faltimos 15 min)',
+      'compra_asignar (17/12): al vincular una compra carga el costo real (USD \u00d7 BCP del d\u00eda + 50) si la pieza no ten\u00eda costo o ten\u00eda costo cotizado'
     ]},
     {i:'\uD83D\uDD0E', n:'Buscador Mercado Livre', e:'activo', p:90, d:[
       'Traductor espa\u00f1ol-portugu\u00e9s de ~60 t\u00e9rminos',
@@ -19539,7 +19601,7 @@ async function pintarLineaTiempo(orderId){
     const hist = await sbFetch(`/rest/v1/order_history?order_id=eq.${orderId}&order=created_at.asc&limit=200`);
     const cambios = (hist||[]).filter(h => (h.accion||'').startsWith('Estado:'));
     if(!cambios.length){
-      box.innerHTML = '<div class="lt-vacio">Todavía no hay cambios de estado registrados para este pedido.</div>';
+      box.innerHTML = '';
       return;
     }
     // Extraer el estado de destino de cada línea "Estado: X → Y"
