@@ -1793,6 +1793,16 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 .wa-ia-body{margin-top:8px}
 .wa-ia-body.cerrado{display:none}
 .wa-ia-row{margin:4px 0;line-height:1.45}
+.wa-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--t3);font-size:13px;cursor:pointer;opacity:.55;display:flex;align-items:center;justify-content:center}
+.wa-x:hover{opacity:1;background:rgba(239,68,68,.15);color:#ff8f8f}
+.wa-card .wa-card-top{padding-right:26px}
+.wa-item.con-x .wa-item-hora{margin-right:26px}
+.wa-undo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;display:flex;gap:14px;align-items:center;padding:10px 16px;border-radius:12px;background:#1b2a44;border:1px solid rgba(255,255,255,.12);color:var(--t1);font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.wa-undo button{border:0;background:transparent;color:#7fb2ff;font-weight:700;cursor:pointer;font-size:13px;min-height:32px}
+.wa-visor{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:56px 16px 16px;box-sizing:border-box}
+.wa-visor img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.wa-visor-bar{position:fixed;top:12px;right:16px;display:flex;gap:10px}
+.wa-visor-bar a,.wa-visor-bar button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(20,30,50,.9);color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center}
 .wa-rub{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .wa-card{flex-direction:row;margin:4px 10px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
 .wa-card.on{border-color:var(--blue);background:rgba(59,142,255,.10)}
@@ -22267,7 +22277,7 @@ function waUltActPresup(h){ var a = new Date(h.presup_wa_en||0).getTime(), b = n
 function waPresupYaPasado(h){ return !!h.presup_wa_en && (Date.now() - waUltActPresup(h)) <= WA_SEG_MAX_DIAS*86400000; }
 function waRespondioPresup(h){ return false; }
 function waEsPendienteCotizar(h){
-  if(h.descartada) return false;
+  if(waDescartado(h)) return false;
   if(waPresupYaPasado(h)) return false;
   if((Date.now() - new Date(h.ultimo_msg_en||0).getTime()) > 10*86400000) return false;
   var o = waVehPedido(h);
@@ -22279,6 +22289,13 @@ function waEsPendienteCotizar(h){
 // Responder agrupado por PRÓXIMA ACCIÓN: Quiere avanzar / Listo para cotizar / Faltan datos (cerrado).
 // Ícono por RUBRO, marcas EN CATÁLOGO / FALTA CHASIS / tipo de cliente, y ficha de cotización a la derecha.
 // IMPORTANTE (Lucas 18/12): NADA de precios ni fotos del catálogo se manda solo. Las coincidencias son solo referencia.
+// ✕ en cada chat (Lucas 18/12): el chat eliminado desaparece de todas las listas; si el cliente vuelve a escribir después, reaparece.
+function waDescartado(h){
+  if(!h.descartada) return false;
+  if(!h.descartada_en) return true;
+  return !(h.ultimo_entrante_en && new Date(h.ultimo_entrante_en) > new Date(h.descartada_en));
+}
+function waBtnX(hid){ return '<button type="button" class="wa-x" title="Eliminar de la lista" aria-label="Eliminar de la lista" onclick="event.stopPropagation();waDescartarChat('+hid+')">✕</button>'; }
 var WA_RUBROS = {
   multimedia:{t:'Multimedia', c:'#9db8ff', bg:'#1d2a4d', svg:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/>'},
   tablero:{t:'Tablero / cluster', c:'#9db8ff', bg:'#1d2a4d', svg:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>'},
@@ -22375,7 +22392,7 @@ function waFechaPresup(h, o){
   var m = Math.max(a,b); return m ? m : 0;
 }
 function waGrupoResp(h){
-  if(h.descartada) return null;
+  if(waDescartado(h)) return null;
   var o = waVehPedido(h), fp = waFechaPresup(h, o);
   if(fp){
     // Ya se le pasó presupuesto: solo vuelve a Responder si el cliente escribió algo que NO es cortesía y nadie le contestó
@@ -22440,6 +22457,7 @@ function waTarjetaResp(h, grupo){
       + (tags.length ? '<div class="wa-tags">'+tags.join('')+'</div>' : '')
     + '</div>'
     + (h.no_leidos>0?'<span class="wa-badge-nl" style="position:absolute;bottom:10px;right:12px;">'+h.no_leidos+'</span>':'')
+    + waBtnX(h.id)
   + '</div>';
 }
 function waPintarResponder(cont, q){
@@ -22533,13 +22551,26 @@ function waPedirChasis(){
 }
 async function waDescartarChat(hiloId){
   var h = waHilos.find(function(x){return x.id===hiloId;}); if(!h) return;
-  try { await sbFetch('/rest/v1/wa_hilos?id=eq.'+hiloId,'PATCH',{descartada:true}); h.descartada = true; showToast('Chat descartado','success'); } catch(e){ showToast('No se pudo descartar','error'); }
+  var ahora = new Date().toISOString();
+  try { await sbFetch('/rest/v1/wa_hilos?id=eq.'+hiloId,'PATCH',{descartada:true, descartada_en:ahora}); h.descartada = true; h.descartada_en = ahora; } catch(e){ showToast('No se pudo eliminar','error'); return; }
   waRenderLista();
+  waAvisoDeshacer(h);
+}
+function waAvisoDeshacer(h){
+  var el = document.getElementById('wa-undo'); if(el) el.remove();
+  el = document.createElement('div'); el.id = 'wa-undo'; el.className = 'wa-undo';
+  el.innerHTML = '<span>Eliminado: <b>'+esc(h.nombre||h.nombre_perfil||h.wa_id)+'</b></span><button type="button">Deshacer</button>';
+  el.querySelector('button').onclick = async function(){
+    try { await sbFetch('/rest/v1/wa_hilos?id=eq.'+h.id,'PATCH',{descartada:false, descartada_en:null}); h.descartada = false; h.descartada_en = null; } catch(e){}
+    el.remove(); waRenderLista();
+  };
+  document.body.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.remove(); }, 6000);
 }
 
 function waEnFiltro(h, f){
   var n = waNivelDe(h);
-  if(f==='todas') return true;
+  if(f==='todas') return !waDescartado(h);
   if(f==='responder'){ var gk = waGrupoResp(h); return gk==='avanzar' || gk==='listo'; }
   if(f==='oportunidad') return n==='oportunidad' && !waAtendiendoActivo(h);
   if(f==='vender') return n==='vender' && !waAtendiendoActivo(h);
@@ -22562,7 +22593,7 @@ var WA_TAB_TIP = {
 };
 var WA_TABS = [['responder','🎯 Responder'],['seguimientos','📨 Volver a escribir'],['todas','Todas']];
 function waSegHiloPendiente(h){
-  if(h.descartada || !waPresupYaPasado(h)) return false;
+  if(waDescartado(h) || !waPresupYaPasado(h)) return false;
   var d = psDias(new Date(waUltActPresup(h)).toISOString());
   if(d < PS_DIAS || d > WA_SEG_MAX_DIAS) return false;
   var n = parseInt(h.seg_wa_n)||0;
@@ -22661,13 +22692,14 @@ function waRenderLista(){
       linea = '<b style="color:var(--t1)">🚗 '+(veh ? esc(veh) : 'vehículo sin definir')+'</b>'+(vd.piezas ? '<br>🔧 '+esc(vd.piezas.length>90?vd.piezas.slice(0,90)+'…':vd.piezas) : '');
     }
     var espera = (waEsperando(h) && waNivelDe(h)!=='otro') ? '<div style="margin-top:2px;">'+waEsperaTxt(h)+'</div>' : '';
-    return '<div class="wa-item '+(waHiloActivo===h.id?'on':'')+'" onclick="waAbrir('+h.id+')">'
+    return '<div class="wa-item con-x '+(waHiloActivo===h.id?'on':'')+'" onclick="waAbrir('+h.id+')">'
       +waIcono(waRubroDe(waVehDatos(h, waVehPedido(h)).piezas))
       +'<div class="wa-item-body">'
         +'<div class="wa-item-nombre">'+nombre+' '+tag+'</div>'
         +'<div class="wa-item-msg">'+linea+'</div>'+espera
       +'</div>'
       +'<div class="wa-item-hora">'+waFormatoHora(h.ultimo_msg_en)+'</div>'
+      +waBtnX(h.id)
       +(h.no_leidos>0?'<span class="wa-badge-nl" style="position:absolute;bottom:12px;right:14px;">'+h.no_leidos+'</span>':'')
       +'</div>';
   }).join('');
@@ -23232,8 +23264,21 @@ function waCuerpoMensaje(m){
   return (texto || '<i style="opacity:.6;">[mensaje sin contenido]</i>') + confLinks;
 }
 
+// 18/12/2026: la foto se ve en un visor dentro del sistema. Se cierra con ✕, tocando afuera o con Escape.
+// Antes abría la foto en la misma ventana de la app y no había forma de volver.
 function waVerImagen(url){
-  window.open(url, '_blank');
+  waCerrarImagen();
+  var v = document.createElement('div'); v.id = 'wa-visor'; v.className = 'wa-visor';
+  v.setAttribute('role','dialog'); v.setAttribute('aria-label','Foto');
+  v.innerHTML = '<div class="wa-visor-bar"><button type="button" aria-label="Cerrar" onclick="waCerrarImagen()">✕ Cerrar</button></div><img src="'+esc(url)+'" alt="Foto del chat">';
+  v.addEventListener('click', function(e){ if(e.target === v) waCerrarImagen(); });
+  document.body.appendChild(v);
+  document.addEventListener('keydown', waVisorTecla);
+}
+function waVisorTecla(e){ if(e.key === 'Escape') waCerrarImagen(); }
+function waCerrarImagen(){
+  var v = document.getElementById('wa-visor'); if(v) v.remove();
+  document.removeEventListener('keydown', waVisorTecla);
 }
 
 function waPintarMensajes(hiloId){
