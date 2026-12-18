@@ -12569,7 +12569,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
-      'NUEVO 18/12/2026 \u2014 WhatsApp simplificado: solo 4 pesta\u00F1as. \uD83C\uDFAF Responder = pidi\u00F3 algo o se le prometi\u00F3 presupuesto y falta pasarlo (muestra veh\u00EDculo y pieza); al enviar el presupuesto pasa a \uD83D\uDCE8 Volver a escribir; \uD83D\uDCE6 Por veh\u00EDculo agrupa los chats por marca/modelo (F30, X5\u2026) con pendientes. Se quitaron Oportunidad, Vender, Atendiendo, Calificando, Filtrados y Reporte. El globito del men\u00FA cuenta chats sin leer (no mensajes); se marcaron como le\u00EDdos los viejos (copia en wa_no_leidos_backup_20261218).',
+      'NUEVO 18/12/2026 \u2014 WhatsApp simplificado: solo 3 pesta\u00F1as. \uD83C\uDFAF Responder = pidi\u00F3 algo o se le prometi\u00F3 presupuesto y falta pasarlo (muestra veh\u00EDculo y pieza); al enviar el presupuesto pasa a \uD83D\uDCE8 Volver a escribir. Se quitaron Oportunidad, Vender, Atendiendo, Calificando, Filtrados y Reporte. El globito del men\u00FA cuenta chats sin leer (no mensajes); se marcaron como le\u00EDdos los viejos (copia en wa_no_leidos_backup_20261218).',
       'NUEVO 13/12/2026 \u2014 EMBUDO DE VENTAS: cada chat lo lee la funci\u00F3n wa-clasificar (Claude Haiku; si no hay cr\u00E9dito usa una clasificaci\u00F3n b\u00E1sica) y lo ubica en \u2B50 oportunidad (accesorios alta gama, pedidos grandes) \u00B7 \uD83D\uDD25 para vender (datos completos, cliente conocido, quiere pagar, reclamo) \u00B7 \uD83D\uDC64 atendiendo (un vendedor contest\u00F3 en 72 h) \u00B7 \uD83D\uDFE1 calificando \u00B7 \uD83D\uDD35 curioso \u00B7 \u26AA otro. Pesta\u00F1a \uD83C\uDFAF Responder = chats importantes esperando respuesta, el que m\u00E1s espera arriba',
       'Panel del asistente arriba de cada chat: resumen, pieza/veh\u00EDculo/chasis detectados, qu\u00E9 falta, respuesta sugerida editable y bot\u00F3n \uD83D\uDCF1 Abrir en WhatsApp (abre el chat en el celular con el mensaje escrito: el vendedor solo toca enviar). Se puede mover de etapa a mano',
       'Pedido autom\u00E1tico en Pedidos Entrantes: cliente conocido que pide algo nuevo \u2192 siempre; cliente nuevo \u2192 al llegar a \u2B50/\uD83D\uDD25 (necesita la IA de Claude con cr\u00E9dito). Lleva pieza, veh\u00EDculo, chasis, resumen y las fotos del cliente',
@@ -22190,7 +22190,7 @@ var WA_NIVEL = {
   otro:{e:'⚪', t:'Otro', c:'var(--t3)', bg:'rgba(255,255,255,.06)'}
 };
 var waFiltroActual = 'responder';
-try { waFiltroActual = localStorage.getItem('gonbel_wa_tab') || 'responder'; if(['responder','seguimientos','vehiculo','todas'].indexOf(waFiltroActual)<0) waFiltroActual='responder'; } catch(e){}
+try { waFiltroActual = localStorage.getItem('gonbel_wa_tab') || 'responder'; if(['responder','seguimientos','todas'].indexOf(waFiltroActual)<0) waFiltroActual='responder'; } catch(e){}
 function waEsperando(h){
   if(!h.ultimo_entrante_en) return false;
   if(!h.ultimo_humano_en) return true;
@@ -22255,7 +22255,7 @@ var WA_TAB_TIP = {
   seguimientos:'Presupuestos de 2+ días sin respuesta para escribir manualmente',
   reporte:'Resumen numérico del embudo', todas:'Todos los chats, sin filtrar'
 };
-var WA_TABS = [['responder','🎯 Responder'],['seguimientos','📨 Volver a escribir'],['vehiculo','📦 Por vehículo'],['todas','Todas']];
+var WA_TABS = [['responder','🎯 Responder'],['seguimientos','📨 Volver a escribir'],['todas','Todas']];
 function waSegPendientes(){ try { return (orders||[]).filter(psPendiente); } catch(e){ return []; } }
 function waPintarTabs(){
   var cont = document.getElementById('wa-tabs'); if(!cont) return;
