@@ -12569,7 +12569,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
-      'NUEVO 18/12/2026 \u2014 Presupuestos pasados por WhatsApp: un trigger en wa_msgs (wa_marcar_presupuesto) marca wa_hilos.presup_wa_en cuando sale un mensaje con precio. Esos chats salen de Responder y van a Volver a escribir a los 2-15 d\u00EDas (seg_wa_n/seg_wa_en). Si el cliente responde despu\u00E9s, vuelve a Responder como \u201Crespondi\u00F3 al presupuesto\u201D.',
+      'NUEVO 18/12/2026 \u2014 Presupuestos pasados por WhatsApp: un trigger en wa_msgs (wa_marcar_presupuesto) marca wa_hilos.presup_wa_en cuando sale un mensaje con precio. Esos chats salen de Responder y van a Volver a escribir a los 2-15 d\u00EDas (seg_wa_n/seg_wa_en). Aunque el cliente conteste despu\u00E9s (gracias, voy a mirar), no vuelve a Responder; los 2-15 d\u00EDas se cuentan desde su \u00FAltimo mensaje.',
       'NUEVO 18/12/2026 \u2014 WhatsApp simplificado: solo 3 pesta\u00F1as. \uD83C\uDFAF Responder = pidi\u00F3 algo o se le prometi\u00F3 presupuesto y falta pasarlo (muestra veh\u00EDculo y pieza); al enviar el presupuesto pasa a \uD83D\uDCE8 Volver a escribir. Se quitaron Oportunidad, Vender, Atendiendo, Calificando, Filtrados y Reporte. El globito del men\u00FA cuenta chats sin leer (no mensajes); se marcaron como le\u00EDdos los viejos (copia en wa_no_leidos_backup_20261218).',
       'NUEVO 13/12/2026 \u2014 EMBUDO DE VENTAS: cada chat lo lee la funci\u00F3n wa-clasificar (Claude Haiku; si no hay cr\u00E9dito usa una clasificaci\u00F3n b\u00E1sica) y lo ubica en \u2B50 oportunidad (accesorios alta gama, pedidos grandes) \u00B7 \uD83D\uDD25 para vender (datos completos, cliente conocido, quiere pagar, reclamo) \u00B7 \uD83D\uDC64 atendiendo (un vendedor contest\u00F3 en 72 h) \u00B7 \uD83D\uDFE1 calificando \u00B7 \uD83D\uDD35 curioso \u00B7 \u26AA otro. Pesta\u00F1a \uD83C\uDFAF Responder = chats importantes esperando respuesta, el que m\u00E1s espera arriba',
       'Panel del asistente arriba de cada chat: resumen, pieza/veh\u00EDculo/chasis detectados, qu\u00E9 falta, respuesta sugerida editable y bot\u00F3n \uD83D\uDCF1 Abrir en WhatsApp (abre el chat en el celular con el mensaje escrito: el vendedor solo toca enviar). Se puede mover de etapa a mano',
@@ -22228,12 +22228,15 @@ function waViejo(h){
 // 18/12/2026 (Lucas): si ya se le pasó un presupuesto con precio por WhatsApp (presup_wa_en, lo marca un trigger en la base)
 // y el cliente no volvió a escribir, el chat va a "Volver a escribir", nunca a Responder.
 // Si el cliente escribió DESPUÉS del presupuesto, sí aparece en Responder marcado "respondió al presupuesto".
-function waPresupYaPasado(h){ return !!h.presup_wa_en && (!h.ultimo_entrante_en || new Date(h.ultimo_entrante_en) <= new Date(h.presup_wa_en)); }
-function waRespondioPresup(h){ return !!h.presup_wa_en && !!h.ultimo_entrante_en && new Date(h.ultimo_entrante_en) > new Date(h.presup_wa_en) && waEsperando(h); }
+// 18/12 (2ª corrección, Lucas): una vez pasado el presupuesto, el chat NO vuelve a Responder aunque el cliente
+// conteste ("gracias", "voy a mirar"): queda para Volver a escribir. Vale por WA_SEG_MAX_DIAS días desde la última actividad.
+var WA_SEG_MAX_DIAS = 15;
+function waUltActPresup(h){ var a = new Date(h.presup_wa_en||0).getTime(), b = new Date(h.ultimo_entrante_en||0).getTime(); return Math.max(a,b); }
+function waPresupYaPasado(h){ return !!h.presup_wa_en && (Date.now() - waUltActPresup(h)) <= WA_SEG_MAX_DIAS*86400000; }
+function waRespondioPresup(h){ return false; }
 function waEsPendienteCotizar(h){
   if(h.descartada) return false;
   if(waPresupYaPasado(h)) return false;
-  if(waRespondioPresup(h)) return true;
   if((Date.now() - new Date(h.ultimo_msg_en||0).getTime()) > 10*86400000) return false;
   var o = waVehPedido(h);
   if(o) return !waVehPresup(o) && !/entreg|devol|cancel|descart|perd|compr/i.test(o.estado||'');
@@ -22264,10 +22267,9 @@ var WA_TAB_TIP = {
   reporte:'Resumen numérico del embudo', todas:'Todos los chats, sin filtrar'
 };
 var WA_TABS = [['responder','🎯 Responder'],['seguimientos','📨 Volver a escribir'],['todas','Todas']];
-var WA_SEG_MAX_DIAS = 15;
 function waSegHiloPendiente(h){
   if(h.descartada || !waPresupYaPasado(h)) return false;
-  var d = psDias(h.presup_wa_en);
+  var d = psDias(new Date(waUltActPresup(h)).toISOString());
   if(d < PS_DIAS || d > WA_SEG_MAX_DIAS) return false;
   var n = parseInt(h.seg_wa_n)||0;
   if(n >= 2) return false;
@@ -22284,7 +22286,7 @@ function waSegPendientes(){
   });
   return lista;
 }
-function waSegFecha(x){ return x._hilo ? x._hilo.presup_wa_en : psEnviado(x); }
+function waSegFecha(x){ return x._hilo ? new Date(waUltActPresup(x._hilo)).toISOString() : psEnviado(x); }
 function waSegVeh(h){ var d = h.ia_datos||{}; var v = [d.marca,d.modelo,d.anio].filter(Boolean).join(' ');
   if(v) return v; var m = String(h.presup_wa_txt||'').match(/PRESUPUESTO\s+([^\n]{3,40})/i); return m ? m[1].trim() : ''; }
 function waSegMensajeHilo(h){
@@ -22780,7 +22782,7 @@ function waPintarSeguimientos(cont){
     + '<div style="font-size:11.5px;color:var(--t3);margin-top:6px;line-height:1.4;">Presupuestos enviados hace 2+ días sin respuesta (del sistema o pasados por WhatsApp). Se abre cada chat con el mensaje ya escrito: tocás enviar en WhatsApp, volvés acá y seguís con el próximo.</div></div>';
   html += lista.map(function(o){
     if(o._hilo){
-      var h = o._hilo, dh = psDias(h.presup_wa_en), sh = parseInt(h.seg_wa_n)||0, vh = waSegVeh(h);
+      var h = o._hilo, dh = psDias(waSegFecha(o)), sh = parseInt(h.seg_wa_n)||0, vh = waSegVeh(h);
       return '<div class="wa-item" style="cursor:pointer;" onclick="waAbrir('+h.id+')">'
         + '<div class="wa-ava">📨</div>'
         + '<div class="wa-item-body"><div class="wa-item-nombre">'+esc(h.nombre||h.nombre_perfil||h.wa_id)+(h.es_cliente?' <span style="color:#25D366;" title="Ya es cliente">●</span>':'')+' <span style="font-size:11px;color:var(--t3);">WhatsApp</span></div>'
