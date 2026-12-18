@@ -805,6 +805,56 @@ body.solo-lectura .btn-primary[onclick*="gsNuevoGasto"]{display:inline-flex !imp
 .res-b{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;}
 .cat-in{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:11px;color:var(--t1);font-size:14px;padding:12px 14px;outline:none;font-family:'Inter',sans-serif;}
 .cat-in:focus{border-color:rgba(59,142,255,.5);}
+/* ── Catálogo comercial ── */
+.cv-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+.cv-lbl{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;min-width:110px;}
+.cv-chip{background:rgba(255,255,255,.06);border:1px solid var(--brd);color:var(--t2);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.cv-chip small{font-weight:400;color:var(--t3);margin-left:3px;}
+.cv-chip.on{background:rgba(59,142,255,.22);border-color:rgba(59,142,255,.55);color:#9cc8ff;}
+.cv-chip.cv-add{border-style:dashed;color:var(--blue);background:transparent;}
+.cv-n{font-size:10px;background:rgba(255,255,255,.12);border-radius:10px;padding:1px 6px;margin-left:4px;}
+.cv-mini{background:none;border:none;cursor:pointer;font-size:14px;opacity:.7;}
+.cv-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px;}
+.cv-tit{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;color:var(--t1);}
+.cv-tit span{font-size:13px;font-weight:500;color:var(--t3);margin-left:6px;}
+.cv-acc{display:flex;gap:8px;flex-wrap:wrap;}
+.cv-vacio{padding:34px;text-align:center;color:var(--t3);font-size:14px;background:var(--bg2);border:1px dashed var(--brd);border-radius:14px;}
+.cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+.cv-card{position:relative;background:var(--bg2);border:1px solid var(--brd);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px;}
+.cv-card.off{opacity:.55;}
+.cv-chk{position:absolute;top:18px;left:18px;z-index:2;background:rgba(0,0,0,.55);border-radius:7px;padding:3px 5px;display:flex;}
+.cv-chk input{width:18px;height:18px;cursor:pointer;}
+.cv-fotos{display:grid;gap:4px;border-radius:10px;overflow:hidden;position:relative;aspect-ratio:1/1;background:#fff;}
+.cv-fotos.n1{grid-template-columns:1fr;}
+.cv-fotos.n2,.cv-fotos.n3,.cv-fotos.n4{grid-template-columns:1fr 1fr;}
+.cv-fotos img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block;min-height:0;}
+.cv-mas{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;}
+.cv-sinfoto{aspect-ratio:1/1;border-radius:10px;background:rgba(255,255,255,.04);border:1px dashed var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--t3);font-size:13px;text-align:center;}
+.cv-nom{font-size:14px;font-weight:700;color:var(--t1);}
+.cv-desc{font-size:12px;color:var(--t2);line-height:1.4;}
+.cv-prec{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:var(--green);}
+.cv-prec small{font-size:11px;font-weight:500;color:var(--t3);}
+.cv-nop{color:var(--amber);font-size:13px;}
+.cv-met{font-size:11px;display:flex;gap:6px;flex-wrap:wrap;}
+.cv-ok{color:var(--green);}.cv-dud{color:var(--amber);}.cv-vie{color:var(--amber);background:var(--amberg);border-radius:6px;padding:1px 6px;}
+.cv-btns{display:flex;gap:6px;margin-top:auto;}.cv-btns .btn{padding:7px 10px;flex:1;justify-content:center;}.cv-btns .btn:nth-child(2){flex:0 0 auto;}
+.cv-form{display:grid;gap:13px;}
+.cv-form label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--t2);}
+.cv-form textarea{resize:vertical;}
+.cv-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cv-sub{font-size:12px;font-weight:700;color:var(--t2);margin-bottom:7px;}
+.cv-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px;}
+.cv-th{position:relative;width:92px;height:92px;border-radius:9px;overflow:hidden;border:1px solid var(--brd);background:#fff;}
+.cv-th.nuevo{border-color:var(--blue);}
+.cv-th img{width:100%;height:100%;object-fit:cover;}
+.cv-thb{position:absolute;top:3px;border:none;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;cursor:pointer;padding:2px 6px;}
+.cv-thb.x{right:3px;}.cv-thb.s{left:3px;}
+.cv-thp{position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.65);color:#fff;font-size:9px;font-weight:700;border-radius:5px;padding:1px 5px;}
+.cv-drop{border:2px dashed var(--brd);border-radius:12px;padding:18px;text-align:center;font-size:13px;color:var(--t3);cursor:pointer;}
+.cv-drop.on{border-color:var(--blue);background:rgba(59,142,255,.08);color:var(--t1);}
+.cv-vis{display:grid;gap:10px;}.cv-vis img{width:100%;border-radius:10px;background:#fff;}
+@media(max-width:700px){.cv-2{grid-template-columns:1fr;}.cv-lbl{min-width:100%;}}
+
 
 .pzb{background:rgba(255,229,0,.04);border-top:1px dashed rgba(255,229,0,.25);margin-top:10px;padding-top:11px;}
 .pzb-r{display:flex;gap:11px;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:7px;}
@@ -1950,6 +2000,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
   <a class="sb-item active" data-page="control" onclick="showPage('control',this)" title="Centro de Control: todo lo pendiente en un solo lugar"><span class="si">🎛</span> Control <span class="badge urg" id="badge-asis" style="display:none">0</span></a>
   <a class="sb-item" data-page="kanban" onclick="showPage('kanban',this)"><span class="si">📋</span> Tablero <span class="badge" id="badge-kanban">0</span></a>
   <a class="sb-item" data-page="whatsapp" onclick="showPage('whatsapp',this)"><span class="si">💬</span> WhatsApp <span class="badge wa" id="badge-wa" style="display:none">0</span></a>
+  <a class="sb-item" data-page="catven" onclick="showPage('catven',this)" title="Catálogo: fotos y precios por modelo, listos para copiar a WhatsApp"><span class="si">📚</span> Catálogo</a>
   <a class="sb-item" data-page="financiero" onclick="abrirFinanzas('pedidos',this)"><span class="si">💰</span> Finanzas</a>
   <a class="sb-item nav-grupo-btn" data-grupo="ops" onclick="navMenu('ops',this,event)"><span class="si">📦</span> <span class="nl">Operaciones ▾</span><span class="ns">Operac.</span></a>
   <a class="sb-item" data-page="mapa" onclick="showPage('mapa',this)"><span class="si">🌎</span> Mapa</a>
@@ -3048,6 +3099,21 @@ body.role-operador #page-kanban #stats-row, body.role-ventas #page-kanban #stats
   </div>
 
   <!-- PAGE: CLIENTES -->
+  <!-- PAGE: CATÁLOGO COMERCIAL -->
+  <div class="page" id="page-catven">
+    <div class="page-head">
+      <div>
+        <h1>📚 Catálogo</h1>
+        <p>Elegí marca y modelo, cargá fotos y precio una sola vez, y copiá todo para WhatsApp con un clic.</p>
+      </div>
+    </div>
+    <div class="chart-card full" style="margin-bottom:14px;">
+      <div class="cv-row" id="cv-marcas"></div>
+      <div class="cv-row" id="cv-modelos" style="margin-bottom:0;"></div>
+    </div>
+    <div id="cv-contenido"></div>
+  </div>
+
   <div class="page" id="page-catalogo">
     <div class="page-head">
       <div>
@@ -11615,6 +11681,7 @@ function showPage(id, el){
   }
   if((id==='mapasistema'||id==='conexiones'||id==='config') && currentUser && currentUser.role!=='admin' && currentUser.role!=='finanzas'){ showToast('Esa secci\u00f3n es solo del administrador','error'); return; }
   if(id==='catalogo') setTimeout(()=>{ try{ cargarCatalogo(); }catch(e){} }, 50);
+  if(id==='catven') cvCargar();
   if(id==='mapa') setTimeout(()=>{ try{ pintarMapa(); }catch(e){} }, 60);
   if(id==='proveedores') setTimeout(()=>{ try{ cargarProveedores(); }catch(e){} }, 50);
   if(id==='financiero') setTimeout(()=>{ try{ pintarFinanciero(); }catch(e){} }, 60);
@@ -11624,7 +11691,7 @@ function showPage(id, el){
   document.getElementById('page-'+id).classList.add('active');
   if(el) el.classList.add('active');
   try { navMarcarGrupo(id); } catch(e){}
-  const titles = {control:'Centro de <span>Control</span>',kanban:'Tablero <span>Kanban</span>',financiero:'Control <span>Financiero</span>',finanalisis:'Control <span>Financiero</span>',fincaja:'Control <span>Financiero</span>',clientes:'Base de <span>Clientes</span>',proveedores:'<span>Proveedores</span>',config:'<span>Configuración</span>',mapa:'Mapa <span>Mundial</span>',catalogo:'Base de <span>Precios</span>',inventario:'<span>Inventario</span>',logistica:'<span>Logística</span>',mapasistema:'Mapa del <span>sistema</span>',contenido:'<span>Contenido</span> · Instagram',tiendaweb:'Tienda <span>web</span>',asistente:'Asistente <span>Gonbel</span>',cotchina:'Cotizaciones <span>China</span>'};
+  const titles = {control:'Centro de <span>Control</span>',kanban:'Tablero <span>Kanban</span>',financiero:'Control <span>Financiero</span>',finanalisis:'Control <span>Financiero</span>',fincaja:'Control <span>Financiero</span>',clientes:'Base de <span>Clientes</span>',proveedores:'<span>Proveedores</span>',config:'<span>Configuración</span>',mapa:'Mapa <span>Mundial</span>',catalogo:'Base de <span>Precios</span>',inventario:'<span>Inventario</span>',logistica:'<span>Logística</span>',mapasistema:'Mapa del <span>sistema</span>',contenido:'<span>Contenido</span> · Instagram',tiendaweb:'Tienda <span>web</span>',asistente:'Asistente <span>Gonbel</span>',cotchina:'Cotizaciones <span>China</span>',catven:'<span>Catálogo</span>'};
   const pt = document.getElementById('page-title'); if(pt) pt.innerHTML = titles[id]||id;
   if(id==='control') renderControl();
   if(id==='gonbelfin') renderGonbelFin();
@@ -12526,6 +12593,13 @@ const MS_FASES = [
       'El panel para cargar productos no est\u00E1 dentro de Gonbel OS (vive en el sitio de la tienda)',
       'Esperando que la base de precios madure',
       'Sin eso habr\u00eda que validar precio en cada venta'
+    ]},
+    {i:'\uD83D\uDCDA', n:'Cat\u00E1logo comercial', e:'parcial', p:60, d:[
+      'NUEVO 18/12/2026: pesta\u00F1a Cat\u00E1logo (entre WhatsApp y Finanzas). Marca \u2192 modelo/carrocer\u00EDa \u2192 productos con fotos, precio de venta, plazo y compatibilidad (confirmada / sin confirmar). Arranc\u00F3 con BMW: F30, F15, F16, F25, F26 y E71',
+      'Se pueden agregar marcas, modelos y productos desde la propia pantalla (pantalla CarPlay 12.3\u201D y 10.25\u201D, cluster digital, volante M fibra de carbono, volante + cluster, etc.)',
+      'Copiar para WhatsApp: lista con precios, fotos de un producto juntas en una sola imagen (+ texto) y bot\u00F3n de compartir con las fotos sueltas (celular)',
+      'Tablas catalogo_marcas, catalogo_modelos, catalogo_productos, catalogo_fotos, catalogo_tipos; fotos en el bucket gonbel-assets/catalogo. No guarda costos: el precio de venta se carga a mano y avisa si tiene m\u00E1s de 30 d\u00EDas',
+      'Pendiente: cargar productos y fotos reales, probar la copia de fotos en WhatsApp Web y en el iPhone, y pasar las cotizaciones de China ya confirmadas'
     ]}
   ]}
 ];
@@ -17185,6 +17259,372 @@ async function verSeguimientoPublico(codigo){
     });
   }
 })();
+
+// ══════ CATÁLOGO COMERCIAL (marca → modelo/carrocería → productos con fotos y precio) ══════
+// Pensado para cotizar con un clic: se cargan fotos y precio UNA vez y se copia todo para WhatsApp.
+// Tablas: catalogo_marcas, catalogo_modelos, catalogo_productos, catalogo_fotos, catalogo_tipos.
+// Fotos en el bucket gonbel-assets, carpeta catalogo/. No guarda costos: el precio de venta lo carga Lucas a mano.
+const CV_BUCKET = 'gonbel-assets';
+let CV = {marcas:[], modelos:[], tipos:[], productos:[], fotos:[], marca:null, modelo:null, sel:{}, cargado:false};
+let CV_STAGED = [];
+
+function cvA(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function cvH(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function cvGs(n){ return 'Gs. ' + String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+function cvHoy(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function cvDias(f){ if(!f) return null; const a=new Date(f+'T00:00:00'); return Math.floor((Date.now()-a.getTime())/86400000); }
+
+async function cvCargar(){
+  try {
+    const r = await Promise.all([
+      sbFetch('/rest/v1/catalogo_marcas?select=*&order=orden.asc,nombre.asc'),
+      sbFetch('/rest/v1/catalogo_modelos?select=*&order=orden.asc,nombre.asc'),
+      sbFetch('/rest/v1/catalogo_tipos?select=*&order=orden.asc,nombre.asc'),
+      sbFetch('/rest/v1/catalogo_productos?select=*&order=orden.asc,id.asc&limit=2000'),
+      sbFetch('/rest/v1/catalogo_fotos?select=*&order=orden.asc,id.asc&limit=5000')
+    ]);
+    CV.marcas = r[0]||[]; CV.modelos = r[1]||[]; CV.tipos = r[2]||[]; CV.productos = r[3]||[]; CV.fotos = r[4]||[];
+    CV.cargado = true;
+  } catch(e){ showToast('No se pudo cargar el catálogo','error'); return; }
+  if(CV.marca==null){ try{ const s=JSON.parse(localStorage.getItem('cv_sel')||'{}'); CV.marca=s.marca||null; CV.modelo=s.modelo||null; }catch(e){} }
+  if(!CV.marcas.find(m=>m.id===CV.marca)) CV.marca = CV.marcas.length ? CV.marcas[0].id : null;
+  const ms = CV.modelos.filter(m=>m.marca_id===CV.marca);
+  if(!ms.find(m=>m.id===CV.modelo)) CV.modelo = ms.length ? ms[0].id : null;
+  cvPintar();
+}
+function cvGuardarSel(){ try{ localStorage.setItem('cv_sel', JSON.stringify({marca:CV.marca, modelo:CV.modelo})); }catch(e){} }
+function cvPickMarca(id){
+  CV.marca = id;
+  const ms = CV.modelos.filter(m=>m.marca_id===id);
+  CV.modelo = ms.length ? ms[0].id : null;
+  cvGuardarSel(); cvPintar();
+}
+function cvPickModelo(id){ CV.modelo = id; cvGuardarSel(); cvPintar(); }
+function cvFotosDe(pid){ return CV.fotos.filter(f=>f.producto_id===pid); }
+function cvProdsDe(mid){ return CV.productos.filter(p=>p.modelo_id===mid); }
+function cvSelOk(pid){ return CV.sel[pid] !== false; } // por defecto todo marcado
+
+function cvPintar(){
+  const mk = document.getElementById('cv-marcas'), md = document.getElementById('cv-modelos'), ct = document.getElementById('cv-contenido');
+  if(!mk) return;
+  let h = '<span class="cv-lbl">Marca</span>';
+  CV.marcas.forEach(m=>{ h += '<button type="button" class="cv-chip'+(m.id===CV.marca?' on':'')+'" onclick="cvPickMarca('+m.id+')">'+cvH(m.nombre)+'</button>'; });
+  h += '<button type="button" class="cv-chip cv-add" onclick="cvEditarMarca(0)">+ Marca</button>';
+  if(CV.marca) h += '<button type="button" class="cv-mini" onclick="cvEditarMarca('+CV.marca+')" title="Editar marca">✏️</button>';
+  mk.innerHTML = h;
+  const ms = CV.modelos.filter(m=>m.marca_id===CV.marca);
+  h = '<span class="cv-lbl">Modelo / carrocería</span>';
+  ms.forEach(m=>{ h += '<button type="button" class="cv-chip'+(m.id===CV.modelo?' on':'')+'" onclick="cvPickModelo('+m.id+')">'+cvH(m.nombre)+(m.detalle?' <small>'+cvH(m.detalle)+'</small>':'')+' <b class="cv-n">'+cvProdsDe(m.id).length+'</b></button>'; });
+  if(CV.marca) h += '<button type="button" class="cv-chip cv-add" onclick="cvEditarModelo(0)">+ Modelo / carrocería</button>';
+  if(CV.modelo) h += '<button type="button" class="cv-mini" onclick="cvEditarModelo('+CV.modelo+')" title="Editar modelo">✏️</button>';
+  md.innerHTML = h;
+  if(!CV.marcas.length){ ct.innerHTML = '<div class="cv-vacio">Todavía no hay marcas. Tocá <b>+ Marca</b> para empezar.</div>'; return; }
+  const mo = CV.modelos.find(m=>m.id===CV.modelo);
+  if(!mo){ ct.innerHTML = '<div class="cv-vacio">Esta marca no tiene modelos. Tocá <b>+ Modelo / carrocería</b>.</div>'; return; }
+  const ma = CV.marcas.find(m=>m.id===CV.marca);
+  const ps = cvProdsDe(mo.id);
+  const nSel = ps.filter(p=>cvSelOk(p.id)).length;
+  let c = '<div class="cv-bar"><div class="cv-tit">'+cvH(ma.nombre)+' · '+cvH(mo.nombre)+(mo.detalle?' <span>'+cvH(mo.detalle)+'</span>':'')+'</div><div class="cv-acc">'
+    + '<button type="button" class="btn btn-primary" onclick="cvEditarProducto(0)">+ Producto</button>'
+    + (ps.length ? '<button type="button" class="btn btn-ghost" onclick="cvCopiarLista()">📋 Copiar lista ('+nSel+')</button>'
+      + '<button type="button" class="btn btn-ghost" onclick="cvCopiarFotosSel()" title="Una sola imagen con la foto principal de cada producto marcado">🖼 Copiar fotos ('+nSel+')</button>'
+      + '<button type="button" class="btn btn-ghost" onclick="cvMarcarTodos(true)">☑ Todos</button><button type="button" class="btn btn-ghost" onclick="cvMarcarTodos(false)">☐ Ninguno</button>' : '')
+    + '</div></div>';
+  if(!ps.length){ c += '<div class="cv-vacio">Todavía no hay productos para '+cvH(mo.nombre)+'. Tocá <b>+ Producto</b> (pantalla CarPlay, cluster digital, volante…).</div>'; ct.innerHTML = c; return; }
+  c += '<div class="cv-grid">';
+  ps.forEach(p=>{
+    const fs = cvFotosDe(p.id);
+    const dias = cvDias(p.precio_fecha);
+    let fh;
+    if(!fs.length) fh = '<div class="cv-sinfoto">Sin fotos<br><small>Subilas con ✏️ Editar</small></div>';
+    else fh = '<div class="cv-fotos n'+Math.min(fs.length,4)+'">'+fs.slice(0,4).map((f,i)=>'<img loading="lazy" src="'+cvA(f.url)+'" onclick="cvVer('+p.id+','+i+')">').join('')+(fs.length>4?'<div class="cv-mas">+'+(fs.length-4)+'</div>':'')+'</div>';
+    c += '<div class="cv-card'+(p.activo?'':' off')+'">'
+      + '<label class="cv-chk"><input type="checkbox" '+(cvSelOk(p.id)?'checked':'')+' onchange="cvToggle('+p.id+',this.checked)"></label>'
+      + fh
+      + '<div class="cv-nom">'+cvH(p.nombre)+'</div>'
+      + (p.descripcion ? '<div class="cv-desc">'+cvH(p.descripcion)+'</div>' : '')
+      + '<div class="cv-prec">'+(p.precio_gs ? cvGs(p.precio_gs) : '<span class="cv-nop">Sin precio</span>')+(p.plazo?' <small>· '+cvH(p.plazo)+'</small>':'')+'</div>'
+      + '<div class="cv-met">'+(p.compat==='confirmada' ? '<span class="cv-ok">✅ Compatibilidad confirmada</span>' : '<span class="cv-dud">⚠️ Compatibilidad sin confirmar</span>')
+        + (p.precio_gs && dias!==null && dias>30 ? ' <span class="cv-vie">⏳ precio de hace '+dias+' días</span>' : '') + (!p.activo?' <span class="cv-vie">oculto</span>':'') + '</div>'
+      + '<div class="cv-btns"><button type="button" class="btn btn-ghost" onclick="cvCopiarProducto('+p.id+')" title="Copia las fotos y el texto de este producto">📋 Copiar</button>'
+      + '<button type="button" class="btn btn-ghost" onclick="cvCompartir('+p.id+')" title="Abre el menú de compartir con las fotos sueltas (ideal en el celular)">📤</button>'
+      + '<button type="button" class="btn btn-ghost" onclick="cvEditarProducto('+p.id+')">✏️ Editar</button></div>'
+      + '</div>';
+  });
+  c += '</div>';
+  ct.innerHTML = c;
+}
+function cvToggle(pid, on){ CV.sel[pid] = !!on; cvPintar(); }
+function cvMarcarTodos(on){ cvProdsDe(CV.modelo).forEach(p=>{ CV.sel[p.id] = on; }); cvPintar(); }
+
+// ── Textos para WhatsApp ──
+function cvTextoProducto(p){
+  const mo = CV.modelos.find(m=>m.id===p.modelo_id), ma = mo && CV.marcas.find(m=>m.id===mo.marca_id);
+  let t = '*' + p.nombre + '*';
+  if(p.descripcion) t += '\n' + p.descripcion;
+  if(p.compat==='confirmada' && mo && ma) t += '\n✅ Compatible con ' + ma.nombre + ' ' + mo.nombre + (mo.detalle?' ('+mo.detalle+')':'');
+  t += '\n💰 ' + (p.precio_gs ? cvGs(p.precio_gs) : 'Consultar precio');
+  if(p.plazo) t += '\n⏱ ' + p.plazo;
+  return t;
+}
+function cvTextoLista(){
+  const mo = CV.modelos.find(m=>m.id===CV.modelo), ma = CV.marcas.find(m=>m.id===CV.marca);
+  const ps = cvProdsDe(CV.modelo).filter(p=>cvSelOk(p.id) && p.activo);
+  if(!ps.length) return '';
+  let t = '*' + ma.nombre + ' ' + mo.nombre + (mo.detalle?' ('+mo.detalle+')':'') + '*\n';
+  ps.forEach(p=>{
+    t += '\n• ' + p.nombre + ' — ' + (p.precio_gs ? cvGs(p.precio_gs) : 'consultar precio') + (p.plazo?' · '+p.plazo:'');
+  });
+  return t;
+}
+async function cvCopiarTextoPlano(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    try { const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok; } catch(e2){ return false; }
+  }
+}
+async function cvCopiarLista(){
+  const t = cvTextoLista();
+  if(!t){ showToast('No hay productos marcados','error'); return; }
+  showToast((await cvCopiarTextoPlano(t)) ? '📋 Lista copiada — pegala en WhatsApp' : 'No se pudo copiar','success');
+}
+
+// ── Fotos: una sola imagen (collage) para pegar de un tirón ──
+async function cvCargarBitmap(url){
+  const b = await (await fetch(url, {cache:'force-cache'})).blob();
+  return await createImageBitmap(b);
+}
+async function cvCollage(urls){
+  const bms = [];
+  for(const u of urls.slice(0,12)){ try{ bms.push(await cvCargarBitmap(u)); }catch(e){} }
+  if(!bms.length) throw new Error('sin imágenes');
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  if(bms.length===1){
+    const b=bms[0], k=Math.min(1, 1600/Math.max(b.width,b.height));
+    c.width=Math.round(b.width*k); c.height=Math.round(b.height*k); g.drawImage(b,0,0,c.width,c.height);
+  } else {
+    const n=bms.length, cols = n===2?2 : n===3?3 : n<=4?2 : 3, rows=Math.ceil(n/cols), S=700, gap=8;
+    c.width=cols*S+(cols+1)*gap; c.height=rows*S+(rows+1)*gap;
+    g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+    bms.forEach((b,i)=>{
+      const col=i%cols, row=Math.floor(i/cols), k=Math.min(S/b.width,S/b.height), w=b.width*k, h=b.height*k;
+      g.drawImage(b, gap+col*(S+gap)+(S-w)/2, gap+row*(S+gap)+(S-h)/2, w, h);
+    });
+  }
+  return await new Promise(res=>c.toBlob(res,'image/png'));
+}
+async function cvCopiarImagen(urls, texto){
+  if(!(navigator.clipboard && window.ClipboardItem)){ showToast('Este navegador no deja copiar imágenes. Usá 📤 o bajalas.','error'); return false; }
+  const pBlob = cvCollage(urls);
+  try {
+    const it = {'image/png': pBlob};
+    if(texto) it['text/plain'] = pBlob.then(()=>new Blob([texto],{type:'text/plain'}));
+    await navigator.clipboard.write([new ClipboardItem(it)]);
+    return true;
+  } catch(e1){
+    try { await navigator.clipboard.write([new ClipboardItem({'image/png': pBlob})]); return 'soloimg'; }
+    catch(e2){ showToast('No se pudo copiar la imagen','error'); return false; }
+  }
+}
+async function cvCopiarProducto(pid){
+  const p = CV.productos.find(x=>x.id===pid); if(!p) return;
+  const urls = cvFotosDe(pid).map(f=>f.url);
+  const t = cvTextoProducto(p);
+  if(!urls.length){ showToast((await cvCopiarTextoPlano(t)) ? '📋 Texto copiado (este producto no tiene fotos)' : 'No se pudo copiar','success'); return; }
+  showToast('Preparando…','success');
+  const r = await cvCopiarImagen(urls, t);
+  if(r===true) showToast('📋 Fotos'+(urls.length>1?' juntas en una imagen':'')+' + texto copiados — pegá en WhatsApp','success');
+  else if(r==='soloimg'){ await new Promise(r=>setTimeout(r,50)); showToast('📋 Fotos copiadas (sin texto) — pegá en WhatsApp','success'); }
+}
+async function cvCopiarFotosSel(){
+  const ps = cvProdsDe(CV.modelo).filter(p=>cvSelOk(p.id) && p.activo);
+  const urls = ps.map(p=>(cvFotosDe(p.id)[0]||{}).url).filter(Boolean);
+  if(!urls.length){ showToast('Los productos marcados no tienen fotos','error'); return; }
+  showToast('Preparando…','success');
+  const r = await cvCopiarImagen(urls, cvTextoLista());
+  if(r===true) showToast('📋 Fotos + lista copiadas — pegá en WhatsApp','success');
+  else if(r==='soloimg') showToast('📋 Fotos copiadas (sin texto) — pegá en WhatsApp','success');
+}
+async function cvCompartir(pid){
+  const p = CV.productos.find(x=>x.id===pid); if(!p) return;
+  const fs = cvFotosDe(pid);
+  try {
+    const files = [];
+    for(let i=0;i<fs.length;i++){ const b = await (await fetch(fs[i].url,{cache:'force-cache'})).blob(); files.push(new File([b], foLimpiarNombre(p.nombre)+'-'+(i+1)+'.jpg', {type:b.type||'image/jpeg'})); }
+    const data = {text: cvTextoProducto(p)};
+    if(files.length && navigator.canShare && navigator.canShare({files})) data.files = files;
+    if(!navigator.share){ showToast('Compartir no está disponible acá. Usá 📋 Copiar.','error'); return; }
+    await navigator.share(data);
+  } catch(e){ if(e && e.name!=='AbortError') showToast('No se pudo abrir compartir','error'); }
+}
+function cvVer(pid, i){
+  const p = CV.productos.find(x=>x.id===pid), fs = cvFotosDe(pid);
+  if(!fs.length) return;
+  invModal(cvH(p.nombre), '<div class="cv-vis">'+fs.map(f=>'<img src="'+cvA(f.url)+'">').join('')+'</div>', null);
+}
+
+// ── Marca / modelo ──
+function cvEditarMarca(id){
+  const m = id ? CV.marcas.find(x=>x.id===id) : null;
+  const n = id ? CV.modelos.filter(x=>x.marca_id===id).length : 0;
+  invModal(m ? 'Editar marca' : 'Nueva marca',
+    '<div class="cv-form"><label>Nombre<input id="cvm-nom" class="cat-in" value="'+cvA(m?m.nombre:'')+'" placeholder="Ej: BMW, Mercedes, Audi"></label>'
+    + (m ? '<button type="button" class="btn btn-ghost" style="color:var(--red);justify-self:start;" onclick="cvBorrarMarca('+id+')">🗑 Eliminar marca ('+n+' modelos)</button>' : '') + '</div>',
+    async function(){
+      const nom = document.getElementById('cvm-nom').value.trim();
+      if(!nom){ showToast('Falta el nombre','error'); return false; }
+      try {
+        if(m) await sbFetch('/rest/v1/catalogo_marcas?id=eq.'+id,'PATCH',{nombre:nom});
+        else { const r = await sbFetch('/rest/v1/catalogo_marcas','POST',{nombre:nom, orden:CV.marcas.length+1}); CV.marca = r[0].id; CV.modelo=null; }
+        await cvCargar(); showToast('✅ Guardado','success');
+      } catch(e){ showToast('No se pudo guardar (¿ya existe?)','error'); return false; }
+    });
+}
+async function cvBorrarMarca(id){
+  const n = CV.modelos.filter(x=>x.marca_id===id).map(x=>x.id);
+  const np = CV.productos.filter(p=>n.includes(p.modelo_id)).length;
+  if(!confirm('¿Eliminar la marca con todos sus modelos y '+np+' productos (con sus fotos)? No se puede deshacer.')) return;
+  try {
+    const paths = CV.fotos.filter(f=>CV.productos.some(p=>p.id===f.producto_id && n.includes(p.modelo_id))).map(f=>f.path);
+    await sbFetch('/rest/v1/catalogo_marcas?id=eq.'+id,'DELETE');
+    paths.forEach(cvBorrarArchivo);
+    invCerrarModal(); CV.marca=null; await cvCargar(); showToast('Marca eliminada','success');
+  } catch(e){ showToast('No se pudo eliminar','error'); }
+}
+function cvEditarModelo(id){
+  const m = id ? CV.modelos.find(x=>x.id===id) : null;
+  const np = id ? cvProdsDe(id).length : 0;
+  invModal(m ? 'Editar modelo / carrocería' : 'Nuevo modelo / carrocería',
+    '<div class="cv-form"><label>Modelo o carrocería<input id="cvo-nom" class="cat-in" value="'+cvA(m?m.nombre:'')+'" placeholder="Ej: F30, E71, W205"></label>'
+    + '<label>Detalle (opcional)<input id="cvo-det" class="cat-in" value="'+cvA(m&&m.detalle?m.detalle:'')+'" placeholder="Ej: Serie 3, X6, Clase C"></label>'
+    + (m ? '<button type="button" class="btn btn-ghost" style="color:var(--red);justify-self:start;" onclick="cvBorrarModelo('+id+')">🗑 Eliminar modelo ('+np+' productos)</button>' : '') + '</div>',
+    async function(){
+      const nom = document.getElementById('cvo-nom').value.trim(), det = document.getElementById('cvo-det').value.trim() || null;
+      if(!nom){ showToast('Falta el nombre','error'); return false; }
+      try {
+        if(m) await sbFetch('/rest/v1/catalogo_modelos?id=eq.'+id,'PATCH',{nombre:nom, detalle:det});
+        else { const r = await sbFetch('/rest/v1/catalogo_modelos','POST',{marca_id:CV.marca, nombre:nom, detalle:det, orden:CV.modelos.filter(x=>x.marca_id===CV.marca).length+1}); CV.modelo = r[0].id; }
+        await cvCargar(); showToast('✅ Guardado','success');
+      } catch(e){ showToast('No se pudo guardar (¿ya existe ese modelo?)','error'); return false; }
+    });
+}
+async function cvBorrarModelo(id){
+  const np = cvProdsDe(id).length;
+  if(!confirm('¿Eliminar este modelo con sus '+np+' productos y fotos? No se puede deshacer.')) return;
+  try {
+    const paths = CV.fotos.filter(f=>CV.productos.some(p=>p.id===f.producto_id && p.modelo_id===id)).map(f=>f.path);
+    await sbFetch('/rest/v1/catalogo_modelos?id=eq.'+id,'DELETE');
+    paths.forEach(cvBorrarArchivo);
+    invCerrarModal(); CV.modelo=null; await cvCargar(); showToast('Modelo eliminado','success');
+  } catch(e){ showToast('No se pudo eliminar','error'); }
+}
+
+// ── Producto ──
+function cvBorrarArchivo(path){
+  if(!path) return;
+  try { fetch(SB_URL+'/storage/v1/object/'+CV_BUCKET+'/'+path, {method:'DELETE', headers:{'apikey':SB_KEY,'Authorization':headers['Authorization']}}); } catch(e){}
+}
+function cvEditarProducto(id){
+  const p = id ? CV.productos.find(x=>x.id===id) : null;
+  CV_STAGED = [];
+  const html = '<div class="cv-form">'
+    + '<label>Producto<input id="cvp-nom" class="cat-in" list="cvp-tipos" value="'+cvA(p?p.nombre:'')+'" placeholder="Ej: Pantalla CarPlay 12.3&quot;"><datalist id="cvp-tipos">'+CV.tipos.map(t=>'<option value="'+cvA(t.nombre)+'">').join('')+'</datalist></label>'
+    + '<label>Descripción (opcional)<textarea id="cvp-desc" class="cat-in" rows="2" placeholder="Ej: Android, 8GB, CarPlay inalámbrico, instalación incluida">'+cvH(p&&p.descripcion?p.descripcion:'')+'</textarea></label>'
+    + '<div class="cv-2"><label>Precio de venta (Gs.)<input id="cvp-pre" class="cat-in" inputmode="numeric" value="'+(p&&p.precio_gs?p.precio_gs:'')+'" placeholder="2500000"></label>'
+    + '<label>Plazo de entrega<input id="cvp-pla" class="cat-in" value="'+cvA(p&&p.plazo?p.plazo:'')+'" placeholder="Ej: 20 a 25 días"></label></div>'
+    + '<div class="cv-2"><label>Compatibilidad<select id="cvp-com" class="cat-in"><option value="sin_confirmar"'+(!p||p.compat!=='confirmada'?' selected':'')+'>⚠️ Sin confirmar</option><option value="confirmada"'+(p&&p.compat==='confirmada'?' selected':'')+'>✅ Confirmada al 100%</option></select></label>'
+    + '<label>Visible<select id="cvp-act" class="cat-in"><option value="1"'+(!p||p.activo?' selected':'')+'>Sí, en la lista</option><option value="0"'+(p&&!p.activo?' selected':'')+'>No (oculto)</option></select></label></div>'
+    + '<div><div class="cv-sub">📷 Fotos'+(p?' (la primera es la principal)':'')+'</div><div id="cvp-fotos" class="cv-thumbs"></div>'
+    + '<div id="cvp-drop" class="cv-drop" onclick="document.getElementById(\'cvp-file\').click()">Arrastrá las fotos acá o tocá para elegir<input type="file" id="cvp-file" accept="image/*" multiple style="display:none" onchange="cvStage(this.files);this.value=\'\'"></div></div>'
+    + (p ? '<button type="button" class="btn btn-ghost" style="color:var(--red);justify-self:start;" onclick="cvBorrarProducto('+id+')">🗑 Eliminar producto</button>' : '')
+    + '</div>';
+  invModal(p ? 'Editar producto' : 'Nuevo producto en ' + cvH((CV.modelos.find(m=>m.id===CV.modelo)||{}).nombre||''), html, async function(){
+    const nom = document.getElementById('cvp-nom').value.trim();
+    if(!nom){ showToast('Falta el nombre del producto','error'); return false; }
+    const precio = parseInt(String(document.getElementById('cvp-pre').value).replace(/\D/g,''),10) || null;
+    const body = {
+      nombre: nom, descripcion: document.getElementById('cvp-desc').value.trim() || null,
+      precio_gs: precio, plazo: document.getElementById('cvp-pla').value.trim() || null,
+      compat: document.getElementById('cvp-com').value, activo: document.getElementById('cvp-act').value==='1'
+    };
+    if(!p || (p.precio_gs||null)!==precio) body.precio_fecha = precio ? cvHoy() : null;
+    try {
+      let pid = id;
+      if(p) await sbFetch('/rest/v1/catalogo_productos?id=eq.'+id,'PATCH',body);
+      else { body.modelo_id = CV.modelo; body.orden = cvProdsDe(CV.modelo).length+1; const r = await sbFetch('/rest/v1/catalogo_productos','POST',body); pid = r[0].id; }
+      if(!CV.tipos.find(t=>t.nombre.toLowerCase()===nom.toLowerCase())){
+        try { await sbFetch('/rest/v1/catalogo_tipos?on_conflict=nombre','POST',{nombre:nom, orden:CV.tipos.length+1},{'Prefer':'resolution=ignore-duplicates,return=minimal'}); } catch(e){}
+      }
+      if(CV_STAGED.length){
+        showToast('Subiendo fotos…','success');
+        let n = cvFotosDe(pid).length, ok = 0;
+        for(const f of CV_STAGED){
+          try {
+            const blob = await foComprimir(f, 1800, 0.9);
+            const path = 'catalogo/'+pid+'/'+Date.now()+'_'+foLimpiarNombre(f.name)+'.jpg';
+            const up = await fetch(SB_URL+'/storage/v1/object/'+CV_BUCKET+'/'+path, {method:'POST', headers:{'apikey':SB_KEY,'Authorization':headers['Authorization'],'Content-Type':'image/jpeg'}, body: blob});
+            if(!up.ok) continue;
+            await sbFetch('/rest/v1/catalogo_fotos','POST',{producto_id:pid, url:SB_URL+'/storage/v1/object/public/'+CV_BUCKET+'/'+path, path, orden:++n});
+            ok++;
+          } catch(e){}
+        }
+        if(ok < CV_STAGED.length) showToast('Se subieron '+ok+' de '+CV_STAGED.length+' fotos','error');
+      }
+      CV_STAGED = [];
+      await cvCargar(); showToast('✅ Producto guardado','success');
+    } catch(e){ showToast('No se pudo guardar','error'); return false; }
+  });
+  cvPintarFotosModal(id);
+  const dz = document.getElementById('cvp-drop');
+  if(dz){
+    dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('on'); });
+    dz.addEventListener('dragleave', ()=>dz.classList.remove('on'));
+    dz.addEventListener('drop', e=>{ e.preventDefault(); dz.classList.remove('on'); cvStage(e.dataTransfer.files); });
+  }
+  CV._edit = id;
+}
+function cvStage(files){
+  for(const f of files){ if(/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name)) CV_STAGED.push(f); }
+  cvPintarFotosModal(CV._edit);
+}
+function cvPintarFotosModal(id){
+  const box = document.getElementById('cvp-fotos'); if(!box) return;
+  const fs = id ? cvFotosDe(id) : [];
+  let h = '';
+  fs.forEach((f,i)=>{ h += '<div class="cv-th"><img src="'+cvA(f.url)+'">'+(i>0?'<button type="button" class="cv-thb s" title="Hacer principal" onclick="cvFotoPrincipal('+f.id+','+id+')">★</button>':'<span class="cv-thp">Principal</span>')+'<button type="button" class="cv-thb x" title="Quitar" onclick="cvFotoBorrar('+f.id+','+id+')">✕</button></div>'; });
+  CV_STAGED.forEach((f,i)=>{ h += '<div class="cv-th nuevo"><img src="'+cvA(URL.createObjectURL(f))+'"><span class="cv-thp">Nueva</span><button type="button" class="cv-thb x" onclick="CV_STAGED.splice('+i+',1);cvPintarFotosModal('+(id||0)+')">✕</button></div>'; });
+  box.innerHTML = h || '<div style="font-size:12px;color:var(--t3);">Todavía sin fotos.</div>';
+}
+async function cvFotoBorrar(fid, pid){
+  const f = CV.fotos.find(x=>x.id===fid); if(!f) return;
+  if(!confirm('¿Quitar esta foto?')) return;
+  try {
+    await sbFetch('/rest/v1/catalogo_fotos?id=eq.'+fid,'DELETE');
+    cvBorrarArchivo(f.path);
+    CV.fotos = CV.fotos.filter(x=>x.id!==fid);
+    cvPintarFotosModal(pid); cvPintar();
+  } catch(e){ showToast('No se pudo quitar','error'); }
+}
+async function cvFotoPrincipal(fid, pid){
+  const fs = cvFotosDe(pid); if(!fs.length) return;
+  const min = Math.min.apply(null, fs.map(f=>f.orden||0));
+  try {
+    await sbFetch('/rest/v1/catalogo_fotos?id=eq.'+fid,'PATCH',{orden:min-1});
+    const f = CV.fotos.find(x=>x.id===fid); f.orden = min-1;
+    CV.fotos.sort((a,b)=>(a.orden-b.orden)||(a.id-b.id));
+    cvPintarFotosModal(pid); cvPintar();
+  } catch(e){ showToast('No se pudo cambiar','error'); }
+}
+async function cvBorrarProducto(id){
+  const p = CV.productos.find(x=>x.id===id); if(!p) return;
+  if(!confirm('¿Eliminar "'+p.nombre+'" con sus fotos? No se puede deshacer.')) return;
+  try {
+    const paths = cvFotosDe(id).map(f=>f.path);
+    await sbFetch('/rest/v1/catalogo_productos?id=eq.'+id,'DELETE');
+    paths.forEach(cvBorrarArchivo);
+    invCerrarModal(); await cvCargar(); showToast('Producto eliminado','success');
+  } catch(e){ showToast('No se pudo eliminar','error'); }
+}
 
 // ══════ v50: BASE DE PRECIOS ══════
 const ML_BUSCAR = SB_URL + '/functions/v1/ml-buscar';
