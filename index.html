@@ -12618,7 +12618,7 @@ const MS_FASES = [
       'Pedido autom\u00E1tico en Pedidos Entrantes: cliente conocido que pide algo nuevo \u2192 siempre; cliente nuevo \u2192 al llegar a \u2B50/\uD83D\uDD25 (necesita la IA de Claude con cr\u00E9dito). Lleva pieza, veh\u00EDculo, chasis, resumen y las fotos del cliente',
       'Pesta\u00F1a \uD83D\uDCE8 Seguimientos: presupuestos de 48 h+ sin respuesta con \u25B6 Escribir a todos (abre uno tras otro con el mensaje armado)',
       'NUEVO 13/12/2026 (noche) \u2014 PRESUPUESTO DESDE EL CHAT: bot\u00F3n \uD83D\uDCCB Armar presupuesto en el panel del asistente (abre el pedido del chat o lo crea con pieza/veh\u00EDculo/chasis detectados). En el pedido, \uD83D\uDCAC Enviar por WhatsApp manda el presupuesto directo al chat desde el sistema si el cliente escribi\u00F3 en las \u00FAltimas 24 h (si no, abre WhatsApp con el texto) y marca presupuesto_enviado_en',
-      'La \u00FAltima vez cotizaste: el panel muestra cotizaciones anteriores de la misma pieza (mismo modelo primero) con costo, venta y proveedor, sacadas de piezas_items de los pedidos (funci\u00F3n bpHistorialPrecios)',
+      '(Quitado del chat de WhatsApp el 18/12/2026) La \u00FAltima vez cotizaste: el panel mostraba cotizaciones anteriores de la misma pieza (mismo modelo primero) con costo, venta y proveedor, sacadas de piezas_items de los pedidos (funci\u00F3n bpHistorialPrecios)',
       'Origen del anuncio: wa-webhook guarda el referral de Meta (anuncios Click-to-WhatsApp) en wa_msgs.referral y wa_hilos.origen_ad / origen_ad_id / origen_ad_en; el chat muestra \uD83D\uDCE3 Vino del anuncio',
       'Pesta\u00F1a \uD83D\uDCCA Reporte (funci\u00F3n SQL wa_reporte_semanal): chats, clientes nuevos, embudo, curiosos filtrados, tiempo de respuesta (mediana, % en 15 min, sin responder, por qui\u00E9n respondi\u00F3), ventas, qu\u00E9 trajo cada anuncio, lo m\u00E1s pedido y presupuestos trabados. Los lunes aparece el link en el Centro de Control',
       'Productos con precio fijo (tabla wa_catalogo, en Configuraci\u00F3n \u2192 Asistente de WhatsApp): nombre, precio, compatible con, palabras, descripci\u00F3n y foto. La IA los reconoce y es la \u00FANICA excepci\u00F3n a "nunca dar precios"; en el chat aparece la ficha con \uD83D\uDCF7 Enviar (foto + precio)',
@@ -22795,6 +22795,7 @@ function waHace(iso){
 function waNormTel(t){ var d = String(t||'').replace(/\D/g,''); return d.startsWith('0') ? '595'+d.slice(1) : d; }
 
 function waHistorialChat(h){
+  return ''; // 18/12/2026: Lucas pidió sacar "La última vez cotizaste" del chat de WhatsApp
   var d = h.ia_datos || {};
   var piezas = (d.piezas || []).slice(0, 3);
   if(!piezas.length || typeof bpHistorialPrecios !== 'function') return '';
