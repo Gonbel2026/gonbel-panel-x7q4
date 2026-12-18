@@ -12531,6 +12531,7 @@ const MS_FASES = [
       'Lee 11 datos por anuncio: condici\u00f3n, vendidos, flete, vendedor',
       'Sin proxy y sin costo mensual',
       'v1.2 (17/12/2026): bot\u00f3n \u201cCotizar en Gonbel\u201d en la ficha de ML y eBay. Lee precio, flete, plazo, vendedor y fotos; se elige pedido, pieza, margen y fotos a enviar. Guarda en cotizacion_opciones (funci\u00f3n cotizacion_guardar) y las fotos elegidas van al m\u00f3dulo de fotos del pedido. Requiere iniciar sesi\u00f3n en el popup',
+      'v1.3.0 (18/12/2026): Cotizar y \u2B50 Guardar desde el \u00edcono de la extensi\u00f3n en CUALQUIER p\u00e1gina (AliExpress, Alibaba, Amazon, tiendas BMW\u2026), clic derecho o atajos Option+Shift+C / Option+Shift+G. En p\u00e1ginas que no son ML/eBay lee t\u00edtulo, precio (ld+json/meta/texto), moneda elegible US$/R$ y fotos grandes. Guardar va a Cat\u00e1logo \u2192 Guardados (tabla catalogo_guardados). Permiso <all_urls>',
       '16/12/2026: la extensi\u00f3n vuelve a ver la cola (permiso m\u00ednimo para busquedas_pendientes, \u00faltimos 15 min)',
       'compra_asignar (17/12): al vincular una compra carga el costo real (USD \u00d7 BCP del d\u00eda + 50) si la pieza no ten\u00eda costo o ten\u00eda costo cotizado'
     ]},
@@ -12659,6 +12660,7 @@ const MS_FASES = [
       'Se pueden agregar marcas, modelos y productos desde la propia pantalla (pantalla CarPlay 12.3\u201D y 10.25\u201D, cluster digital, volante M fibra de carbono, volante + cluster, etc.)',
       'Copiar para WhatsApp: lista con precios, fotos de un producto juntas en una sola imagen (+ texto) y bot\u00F3n de compartir con las fotos sueltas (celular)',
       'Tablas catalogo_marcas, catalogo_modelos, catalogo_productos, catalogo_fotos, catalogo_tipos; fotos en el bucket gonbel-assets/catalogo. No guarda costos: el precio de venta se carga a mano y avisa si tiene m\u00E1s de 30 d\u00EDas',
+      'NUEVO 18/12/2026: \u2B50 Guardados (primer bot\u00F3n de la fila de marcas). La extensi\u00F3n Gonbel v1.3.0 guarda cualquier p\u00E1gina con un clic (\u2B50 Guardar esta p\u00E1gina, Option+Shift+G o clic derecho): link, t\u00EDtulo, descripci\u00F3n, precio, texto, hasta 20 fotos copiadas y una captura. Tabla catalogo_guardados (estado nuevo/revisado/descartado, modelo, categor\u00EDa, notas); fotos en gonbel-assets/guardados/<id>/. Desde ac\u00E1: ver y descargar todas las fotos, copiar texto o los links',
       'Pendiente: cargar productos y fotos reales, probar la copia de fotos en WhatsApp Web y en el iPhone, y pasar las cotizaciones de China ya confirmadas'
     ]}
   ]}
@@ -17354,6 +17356,7 @@ async function cvCargar(){
 }
 function cvGuardarSel(){ try{ localStorage.setItem('cv_sel', JSON.stringify({marca:CV.marca, modelo:CV.modelo})); }catch(e){} }
 function cvPickMarca(id){
+  CV.vista = null;
   CV.marca = id;
   const ms = CV.modelos.filter(m=>m.marca_id===id);
   CV.modelo = ms.length ? ms[0].id : null;
@@ -17367,8 +17370,8 @@ function cvSelOk(pid){ return CV.sel[pid] !== false; } // por defecto todo marca
 function cvPintar(){
   const mk = document.getElementById('cv-marcas'), md = document.getElementById('cv-modelos'), ct = document.getElementById('cv-contenido');
   if(!mk) return;
-  let h = '<span class="cv-lbl">Marca</span>';
-  CV.marcas.forEach(m=>{ h += '<button type="button" class="cv-chip'+(m.id===CV.marca?' on':'')+'" onclick="cvPickMarca('+m.id+')">'+cvH(m.nombre)+'</button>'; });
+  let h = '<button type="button" class="cv-chip'+(CV.vista==='guardados'?' on':'')+'" style="border-color:#f5a623;'+(CV.vista==='guardados'?'background:#f5a623;color:#1a1205;':'color:#f5a623;')+'" onclick="cvgAbrir()">⭐ Guardados'+(CVG.cargado?' <b class="cv-n">'+CVG.items.filter(x=>x.estado==='nuevo').length+'</b>':'')+'</button><span class="cv-lbl" style="margin-left:6px;">Marca</span>';
+  CV.marcas.forEach(m=>{ h += '<button type="button" class="cv-chip'+(m.id===CV.marca&&CV.vista!=='guardados'?' on':'')+'" onclick="cvPickMarca('+m.id+')">'+cvH(m.nombre)+'</button>'; });
   h += '<button type="button" class="cv-chip cv-add" onclick="cvEditarMarca(0)">+ Marca</button>';
   if(CV.marca) h += '<button type="button" class="cv-mini" onclick="cvEditarMarca('+CV.marca+')" title="Editar marca">✏️</button>';
   mk.innerHTML = h;
@@ -17378,6 +17381,8 @@ function cvPintar(){
   if(CV.marca) h += '<button type="button" class="cv-chip cv-add" onclick="cvEditarModelo(0)">+ Modelo / carrocería</button>';
   if(CV.modelo) h += '<button type="button" class="cv-mini" onclick="cvEditarModelo('+CV.modelo+')" title="Editar modelo">✏️</button>';
   md.innerHTML = h;
+  md.style.display = CV.vista==='guardados' ? 'none' : '';
+  if(CV.vista==='guardados'){ cvgPintar(); return; }
   if(!CV.marcas.length){ ct.innerHTML = '<div class="cv-vacio">Todavía no hay marcas. Tocá <b>+ Marca</b> para empezar.</div>'; return; }
   const mo = CV.modelos.find(m=>m.id===CV.modelo);
   if(!mo){ ct.innerHTML = '<div class="cv-vacio">Esta marca no tiene modelos. Tocá <b>+ Modelo / carrocería</b>.</div>'; return; }
@@ -17413,6 +17418,142 @@ function cvPintar(){
   });
   c += '</div>';
   ct.innerHTML = c;
+}
+// ══════ CATÁLOGO → ⭐ GUARDADOS (18/12/2026) ══════
+// Productos que Lucas guarda desde cualquier página con la extensión Gonbel (botón ⭐ Guardar,
+// Option+Shift+G o clic derecho). Tabla catalogo_guardados; fotos copiadas en gonbel-assets/guardados/<id>/.
+// Primero se juntan los preferidos; después se clasifican (modelo, interior/exterior) y se pasan al catálogo.
+let CVG = {items:[], cargado:false, filtro:'', estado:'activos'};
+async function cvgAbrir(){
+  CV.vista = 'guardados';
+  cvPintar();
+  await cvgCargar();
+}
+async function cvgCargar(){
+  try {
+    CVG.items = await sbFetch('/rest/v1/catalogo_guardados?select=id,created_at,url,dominio,titulo,descripcion,precio,moneda,precio_texto,fotos,fotos_originales,captura,marca,modelo,categoria,estado,notas&order=created_at.desc&limit=1000') || [];
+    CVG.cargado = true;
+  } catch(e){ showToast('No se pudieron cargar los guardados','error'); return; }
+  if(CV.vista==='guardados') cvPintar();
+}
+function cvgFotos(g){ return (g.fotos&&g.fotos.length) ? g.fotos : (g.fotos_originales||[]); }
+function cvgPrecio(g){
+  if(g.precio!=null){ const mo=(g.moneda||'').toUpperCase(); return (mo==='BRL'?'R$ ':(mo==='EUR'?'€ ':(mo==='USD'||!mo?'US$ ':mo+' ')))+Number(g.precio).toLocaleString('es-PY',{maximumFractionDigits:2}); }
+  return g.precio_texto || '';
+}
+function cvgPintar(){
+  const ct = document.getElementById('cv-contenido'); if(!ct) return;
+  if(!CVG.cargado){ ct.innerHTML = '<div class="cv-vacio">Cargando guardados…</div>'; return; }
+  const f = (CVG.filtro||'').toLowerCase();
+  const arr = CVG.items.filter(g=>{
+    if(CVG.estado==='activos' && g.estado==='descartado') return false;
+    if(CVG.estado!=='activos' && CVG.estado!=='todos' && g.estado!==CVG.estado) return false;
+    if(f && ![g.titulo,g.dominio,g.descripcion,g.modelo,g.categoria,g.notas].join(' ').toLowerCase().includes(f)) return false;
+    return true;
+  });
+  const cnt = (e)=>CVG.items.filter(g=>g.estado===e).length;
+  let c = '<div class="cv-bar"><div class="cv-tit">⭐ Guardados <span>'+arr.length+' de '+CVG.items.length+'</span></div><div class="cv-acc">'
+    + '<input id="cvg-filtro" class="cat-in" style="height:34px;min-width:220px;" placeholder="Filtrar por título, página, F30, interior…" value="'+cvA(CVG.filtro)+'" oninput="CVG.filtro=this.value;clearTimeout(window._cvgT);window._cvgT=setTimeout(function(){cvgPintar();var i=document.getElementById(\'cvg-filtro\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},300)">'
+    + '<select class="cat-in" style="height:34px;width:auto;" onchange="CVG.estado=this.value;cvgPintar()">'
+      + [['activos','Todos menos descartados'],['nuevo','Nuevos ('+cnt('nuevo')+')'],['revisado','Revisados ('+cnt('revisado')+')'],['descartado','Descartados ('+cnt('descartado')+')'],['todos','Todos']].map(o=>'<option value="'+o[0]+'"'+(CVG.estado===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')
+    + '</select>'
+    + '<button type="button" class="btn btn-ghost" onclick="cvgCopiarLinks()" title="Copia título + link de los que se ven">🔗 Copiar links</button>'
+    + '<button type="button" class="btn btn-ghost" onclick="cvgCargar()" title="Actualizar">↻</button>'
+    + '</div></div>';
+  if(!CVG.items.length){
+    ct.innerHTML = c + '<div class="cv-vacio">Todavía no guardaste nada. En cualquier página tocá el ícono de la extensión Gonbel → <b>⭐ Guardar esta página</b> (o <b>Option+Shift+G</b>, o clic derecho → Guardar en Gonbel).</div>';
+    return;
+  }
+  c += '<div class="cv-grid">';
+  arr.forEach(g=>{
+    const fs = cvgFotos(g);
+    const img = fs[0] || g.captura;
+    const fecha = new Date(g.created_at).toLocaleDateString('es-PY',{day:'2-digit',month:'2-digit'});
+    const nf = fs.length + (g.captura?1:0);
+    c += '<div class="cv-card'+(g.estado==='descartado'?' off':'')+'">'
+      + (img ? '<div class="cv-foto1" onclick="cvgVer('+g.id+')" title="Ver y descargar fotos"><img loading="lazy" src="'+cvA(img)+'" referrerpolicy="no-referrer">'+(nf>1?'<span class="cv-mas">'+fs.length+' fotos'+(g.captura?' + captura':'')+'</span>':'')+'</div>' : '<div class="cv-sinfoto">Sin fotos</div>')
+      + '<div class="cv-nom" style="font-size:13px;">'+cvH(g.titulo||g.url)+'</div>'
+      + '<div class="cv-met"><span style="color:var(--t3)">'+cvH(g.dominio||'')+' · '+fecha+' · #'+g.id+'</span>'
+        + (g.estado==='nuevo'?' <span class="cv-ok">nuevo</span>':(g.estado==='revisado'?' <span class="cv-ok">✓ revisado</span>':' <span class="cv-vie">descartado</span>'))+'</div>'
+      + (cvgPrecio(g) ? '<div class="cv-prec">'+cvH(cvgPrecio(g))+' <small>· precio de la página</small></div>' : '')
+      + ((g.modelo||g.categoria) ? '<div class="cv-met">'+cvH([g.modelo,g.categoria].filter(Boolean).join(' · '))+'</div>' : '')
+      + (g.notas ? '<div class="cv-desc">'+cvH(g.notas)+'</div>' : '')
+      + '<div class="cv-btns">'
+        + '<a class="btn btn-ghost" href="'+cvA(g.url)+'" target="_blank" rel="noopener" style="text-decoration:none;">🔗 Abrir</a>'
+        + '<button type="button" class="btn btn-ghost" onclick="cvgCopiarTexto('+g.id+')" title="Copia título, descripción y link">📋 Texto</button>'
+        + '<button type="button" class="btn btn-ghost" onclick="cvgEditar('+g.id+')" title="Modelo, categoría, estado, notas">✏️</button>'
+      + '</div></div>';
+  });
+  c += '</div>';
+  ct.innerHTML = c;
+}
+function cvgVer(id){
+  const g = CVG.items.find(x=>x.id===id); if(!g) return;
+  const fs = cvgFotos(g).concat(g.captura?[g.captura]:[]);
+  invModal(cvH(g.titulo||'Guardado #'+id),
+    '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" onclick="cvgDescargar('+id+')">⬇ Descargar todas ('+fs.length+')</button><a class="btn btn-ghost" href="'+cvA(g.url)+'" target="_blank" rel="noopener" style="text-decoration:none;">🔗 Abrir página</a></div>'
+    + '<div class="cv-vis">'+fs.map((u,i)=>'<a href="'+cvA(u)+'" target="_blank" rel="noopener" title="'+(u===g.captura?'Captura de la página':'Foto '+(i+1))+'"><img src="'+cvA(u)+'" referrerpolicy="no-referrer"></a>').join('')+'</div>', null);
+}
+async function cvgDescargar(id){
+  const g = CVG.items.find(x=>x.id===id); if(!g) return;
+  const fs = cvgFotos(g).concat(g.captura?[g.captura]:[]);
+  const base = (g.titulo||'guardado').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').slice(0,40) || 'guardado';
+  let ok = 0;
+  for(let i=0;i<fs.length;i++){
+    try {
+      const b = await (await fetch(fs[i])).blob();
+      const a = document.createElement('a');
+      const href = URL.createObjectURL(b);
+      a.href = href;
+      a.download = id+'-'+base+'-'+(fs[i]===g.captura?'captura':String(i+1).padStart(2,'0'))+'.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(href), 4000);
+      ok++; await new Promise(r=>setTimeout(r,250));
+    } catch(e){ /* foto original bloqueada por la página: se abre con clic */ }
+  }
+  showToast(ok===fs.length ? '⬇ '+ok+' fotos descargadas' : '⬇ '+ok+' de '+fs.length+' (las otras abrilas con clic)', ok?'success':'error');
+}
+async function cvgCopiarTexto(id){
+  const g = CVG.items.find(x=>x.id===id); if(!g) return;
+  const t = (g.titulo||'') + (g.descripcion ? '\n\n'+g.descripcion : '') + '\n\n' + g.url;
+  showToast((await cvCopiarTextoPlano(t)) ? '📋 Texto copiado' : 'No se pudo copiar','success');
+}
+async function cvgCopiarLinks(){
+  const f = (CVG.filtro||'').toLowerCase();
+  const arr = CVG.items.filter(g=>g.estado!=='descartado' && (!f || [g.titulo,g.dominio,g.modelo,g.categoria].join(' ').toLowerCase().includes(f)));
+  if(!arr.length){ showToast('No hay guardados','error'); return; }
+  const t = arr.map(g=>'• '+(g.titulo||'')+'\n'+g.url).join('\n\n');
+  showToast((await cvCopiarTextoPlano(t)) ? '🔗 '+arr.length+' links copiados' : 'No se pudo copiar','success');
+}
+function cvgEditar(id){
+  const g = CVG.items.find(x=>x.id===id); if(!g) return;
+  const op = (v,l)=>'<option value="'+v+'"'+(g.estado===v?' selected':'')+'>'+l+'</option>';
+  invModal('Guardado #'+id,
+    '<div class="cv-form">'
+    + '<label>Título<input id="cvg-tit" class="cat-in" value="'+cvA(g.titulo||'')+'"></label>'
+    + '<label>Modelo / carrocería<input id="cvg-mod" class="cat-in" value="'+cvA(g.modelo||'')+'" placeholder="Ej: F30, F15, G20"></label>'
+    + '<label>Categoría<input id="cvg-cat" class="cat-in" value="'+cvA(g.categoria||'')+'" placeholder="Ej: Interior, Exterior, Multimedia, Motor"></label>'
+    + '<label>Estado<select id="cvg-est" class="cat-in">'+op('nuevo','Nuevo')+op('revisado','Revisado')+op('descartado','Descartado')+'</select></label>'
+    + '<label>Notas<textarea id="cvg-not" class="cat-in" rows="3">'+cvH(g.notas||'')+'</textarea></label>'
+    + (g.descripcion ? '<label>Descripción de la página<textarea class="cat-in" rows="5" readonly>'+cvH(g.descripcion)+'</textarea></label>' : '')
+    + '<button type="button" class="btn btn-ghost" style="color:var(--red);justify-self:start;" onclick="cvgBorrar('+id+')">🗑 Borrar guardado</button>'
+    + '</div>',
+    async function(){
+      const body = {
+        titulo: document.getElementById('cvg-tit').value.trim() || null,
+        modelo: document.getElementById('cvg-mod').value.trim() || null,
+        categoria: document.getElementById('cvg-cat').value.trim() || null,
+        estado: document.getElementById('cvg-est').value,
+        notas: document.getElementById('cvg-not').value.trim() || null
+      };
+      try { await sbFetch('/rest/v1/catalogo_guardados?id=eq.'+id,'PATCH',body); Object.assign(g, body); cvPintar(); showToast('✅ Guardado','success'); }
+      catch(e){ showToast('No se pudo guardar','error'); return false; }
+    });
+}
+async function cvgBorrar(id){
+  if(!confirm('¿Borrar este guardado?')) return;
+  try { await sbFetch('/rest/v1/catalogo_guardados?id=eq.'+id,'DELETE'); CVG.items = CVG.items.filter(x=>x.id!==id); invCerrarModal(); cvPintar(); showToast('Borrado','success'); }
+  catch(e){ showToast('No se pudo borrar','error'); }
 }
 function cvToggle(pid, on){ CV.sel[pid] = !!on; cvPintar(); }
 function cvMarcarTodos(on){ cvProdsDe(CV.modelo).forEach(p=>{ CV.sel[p.id] = on; }); cvPintar(); }
