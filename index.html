@@ -22403,15 +22403,28 @@ function waGrupoResp(h){
       return null;
     }
   }
-  if(!waEsPendienteCotizar(h)) return null;
+  // 18/12 (caso Rody): el cliente mandó fotos de la pieza y la IA no supo nombrarla → igual es para cotizar (ver fotos)
+  var fotoPend = waFotoPendiente(h, o);
+  if(!waEsPendienteCotizar(h) && !fotoPend) return null;
   var v = waVehDatos(h, o), d = h.ia_datos || {};
   var tieneVeh = !!(v.marca && v.modelo);
-  if(tieneVeh && v.piezas) return 'listo';
+  if(tieneVeh && (v.piezas || fotoPend)) return 'listo';
   // Faltan datos: si el cliente no escribe hace más de 3 días, sale solo
   var ult = new Date(h.ultimo_entrante_en || h.ultimo_msg_en || 0).getTime();
   if(Date.now() - ult > 3*86400000) return null;
   return 'faltan';
 }
+function waFotoPendiente(h, o){
+  if(!h.foto_cliente_en || waDescartado(h)) return false;
+  var f = new Date(h.foto_cliente_en).getTime();
+  if(Date.now() - f > 10*86400000) return false;
+  var fp = waFechaPresup(h, o); if(fp && fp >= f) return false;
+  if(o && waVehPresup(o)) return false;
+  var d = h.ia_datos || {};
+  if(waNivelDe(h)==='otro' || h.es_proveedor) return false;
+  return ['cotizar','comprar'].indexOf(d.intencion||'cotizar') >= 0;
+}
+function waPiezasTxt(h, o, v){ return v.piezas || (waFotoPendiente(h, o) ? '📷 Pieza en las fotos del chat' : ''); }
 var waFaltanAbierto = false;
 function waToggleFaltan(){ waFaltanAbierto = !waFaltanAbierto; waRenderLista(); }
 function waPrecioPresup(h, o){
@@ -22434,7 +22447,8 @@ function waTarjetaResp(h, grupo){
     linea = '<span class="wa-l1">“'+esc(String(h.ultimo_entrante_txt||h.ultimo_msg||'').slice(0,90))+'”</span>'
       + '<span class="wa-l2">Presupuesto'+(pr?' '+waGsCorto(pr):'')+' · hace '+psDias(new Date(fp).toISOString())+' días'+(veh?' · '+esc(veh):'')+'</span>';
   } else {
-    linea = '<span class="wa-l1">'+(veh ? esc(veh) : 'Vehículo sin definir')+(v.piezas ? ' · <b>'+esc(v.piezas.length>70?v.piezas.slice(0,70)+'…':v.piezas)+'</b>' : '')+'</span>';
+    var pzt = waPiezasTxt(h, o, v);
+    linea = '<span class="wa-l1">'+(veh ? esc(veh) : 'Vehículo sin definir')+(pzt ? ' · <b>'+esc(pzt.length>70?pzt.slice(0,70)+'…':pzt)+'</b>' : '')+'</span>';
     if(grupo==='listo'){
       if(waCatMatches(h, o).length) tags.push('<span class="wa-tag verde">EN CATÁLOGO</span>');
       var ch = waChasisDe(h, o);
@@ -22528,7 +22542,7 @@ function waFicha(h){
         + '<div><span class="wa-fi-lbl">CHASIS</span>'+chHtml+'</div>'
         + '<div><span class="wa-fi-lbl">PEDIDO</span>'+pedHtml+'</div>'
       + '</div>'
-      + (v.piezas ? '<div><span class="wa-fi-lbl">PIEZAS PEDIDAS</span><div style="font-size:13px;color:var(--t1);font-weight:600;">'+esc(v.piezas)+'</div></div>' : '')
+      + (waPiezasTxt(h, o, v) ? '<div><span class="wa-fi-lbl">PIEZAS PEDIDAS</span><div style="font-size:13px;color:var(--t1);font-weight:600;">'+esc(waPiezasTxt(h, o, v))+'</div></div>' : '')
       + (h.alerta ? '<div class="wa-ia-row" style="font-size:12px;color:var(--red);font-weight:700;">⚠ '+esc(h.alerta)+'</div>' : '')
       + catHtml
       + waPanelExtrasSinBoton(h, o)
