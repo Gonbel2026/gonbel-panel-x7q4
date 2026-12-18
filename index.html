@@ -1896,6 +1896,26 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
   #page-whatsapp .wa-lista-body,#page-whatsapp .wa-chat-body{min-height:0;overscroll-behavior:contain;}
   #page-whatsapp .wa-ia{flex-shrink:0;max-height:30vh;overflow-y:auto;}
 }
+/* Ficha y encabezado del chat compactos (18/12): más lugar para leer los mensajes */
+#page-whatsapp .wa-chat-h{padding:7px 14px;gap:9px;}
+#page-whatsapp .wa-chat-h .wa-ava{width:30px;height:30px;font-size:12px;}
+.wa-chat-tit{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#page-whatsapp .wa-ficha{margin:6px 10px 0;padding:7px 11px;font-size:12px;}
+#page-whatsapp .wa-ficha .wa-ia-body{margin-top:5px;}
+#page-whatsapp .wa-ficha .wa-etapa-sel{padding:3px 6px;font-size:11.5px;}
+#page-whatsapp .wa-fi-grid{grid-template-columns:1.1fr 1fr 0.9fr 1.3fr;gap:4px 14px;margin:0 0 4px;}
+#page-whatsapp .wa-fi-grid>div{gap:0;}
+#page-whatsapp .wa-fi-grid b{font-size:12.5px;line-height:1.3;}
+#page-whatsapp .wa-fi-grid small{font-size:10.5px;line-height:1.3;}
+#page-whatsapp .wa-fi-lbl{font-size:9.5px;margin:0 0 1px;letter-spacing:.4px;}
+#page-whatsapp .wa-ficha .wa-ia-row{margin:2px 0;line-height:1.3;font-size:11.5px;}
+#page-whatsapp .wa-fi-aviso{margin-top:5px;padding:5px 9px;font-size:11.5px;}
+#page-whatsapp .wa-fi-btns{margin-top:6px;gap:5px;}
+#page-whatsapp .wa-fi-btns .btn{font-size:11.5px;padding:4px 9px;border-radius:7px;}
+#page-whatsapp .wa-fi-sug{margin-top:5px;}
+#page-whatsapp .wa-fi-prod{padding:5px;gap:7px;}
+#page-whatsapp .wa-fi-prod img,#page-whatsapp .wa-fi-sinfoto{width:48px;height:36px;}
+@media(max-width:700px){#page-whatsapp .wa-fi-grid{grid-template-columns:1fr 1fr;}}
 @media(max-width:760px){
   #page-whatsapp.active{height:calc(100vh - 120px);}
   body:has(.ah-nav.abajo) #page-whatsapp.active{height:calc(100vh - 120px - 62px - env(safe-area-inset-bottom));}
@@ -12640,6 +12660,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
+      'NUEVO 18/12/2026 \u2014 Ficha de cotizaci\u00F3n y encabezado del chat compactos: nombre y n\u00FAmero en una sola l\u00EDnea, Veh\u00EDculo / Chasis / Pedido / Piezas en una fila de 4 columnas, letras y botones m\u00E1s chicos. Misma informaci\u00F3n, deja m\u00E1s lugar para leer el chat.',
       'NUEVO 18/12/2026 \u2014 Escritorio: la pantalla de WhatsApp queda fija al alto de la ventana (no scrollea toda la p\u00E1gina). La lista de conversaciones y el chat scrollean cada uno por su lado, la barra de escribir queda siempre pegada abajo y el panel del Asistente tiene alto m\u00E1ximo (30% de la pantalla) con su propio scroll. Celular sin cambios.',
       'NUEVO 18/12/2026 \u2014 WhatsApp redise\u00F1ado (maqueta aprobada): Responder agrupado en Respondi\u00F3 al presupuesto / Listo para cotizar / Faltan datos (cerrado, sale solo a los 3 d\u00EDas). \u00CDconos por rubro, marcas EN CAT\u00C1LOGO / FALTA CHASIS / compra seguido. Panel derecho = Ficha de cotizaci\u00F3n (veh\u00EDculo, chasis 17 caracteres, pedido, coincidencias del Cat\u00E1logo solo como referencia: no se env\u00EDa nada solo). Volver a escribir ordenado por accesorios y valor, sin clientes que compran seguido.',
       'NUEVO 18/12/2026 \u2014 Presupuestos pasados por WhatsApp: un trigger en wa_msgs (wa_marcar_presupuesto) marca wa_hilos.presup_wa_en cuando sale un mensaje con precio. Esos chats salen de Responder y van a Volver a escribir a los 2-15 d\u00EDas (seg_wa_n/seg_wa_en). Aunque el cliente conteste despu\u00E9s (gracias, voy a mirar), no vuelve a Responder; los 2-15 d\u00EDas se cuentan desde su \u00FAltimo mensaje.',
@@ -22712,8 +22733,8 @@ function waFicha(h){
         + '<div><span class="wa-fi-lbl">VEHÍCULO</span><b>'+(veh?esc(veh):'<span style="color:var(--t3);">Sin definir</span>')+'</b><small>'+cliTxt+'</small></div>'
         + '<div><span class="wa-fi-lbl">CHASIS</span>'+chHtml+'</div>'
         + '<div><span class="wa-fi-lbl">PEDIDO</span>'+pedHtml+'</div>'
+        + '<div><span class="wa-fi-lbl">PIEZAS PEDIDAS</span><b>'+(waPiezasTxt(h, o, v) ? esc(waPiezasTxt(h, o, v)) : '<span style="color:var(--t3);">Sin definir</span>')+'</b></div>'
       + '</div>'
-      + (waPiezasTxt(h, o, v) ? '<div><span class="wa-fi-lbl">PIEZAS PEDIDAS</span><div style="font-size:13px;color:var(--t1);font-weight:600;">'+esc(waPiezasTxt(h, o, v))+'</div></div>' : '')
       + (h.alerta ? '<div class="wa-ia-row" style="font-size:12px;color:var(--red);font-weight:700;">⚠ '+esc(h.alerta)+'</div>' : '')
       + catHtml
       + waPanelExtrasSinBoton(h, o)
@@ -23358,7 +23379,7 @@ async function waAbrir(hiloId){
   chat.innerHTML = '<div class="wa-chat-h">'
     + '<button class="wa-back-mobile" onclick="waVolverLista()">&#8592;</button>'
     + '<div class="wa-ava">'+waIniciales(h.nombre,h.wa_id)+'</div>'
-    + '<div><div style="font-weight:700;font-size:14px;">'+esc(h.nombre||h.wa_id)+'</div><div style="font-size:11.5px;color:var(--t3);">'+h.wa_id+(h.nombre_perfil && h.nombre_perfil!==h.nombre ? ' · WhatsApp: '+esc(h.nombre_perfil) : '')+'</div></div>'
+    + '<div class="wa-chat-tit"><span style="font-weight:700;font-size:14px;color:var(--t1);">'+esc(h.nombre||h.wa_id)+'</span><span style="font-size:11.5px;color:var(--t3);margin-left:8px;">'+h.wa_id+(h.nombre_perfil && h.nombre_perfil!==h.nombre ? ' · WhatsApp: '+esc(h.nombre_perfil) : '')+'</span></div>'
     + '</div>'
     + waPanelIA(h)
     + '<div class="wa-chat-body" id="wa-chat-body"><div style="text-align:center;color:var(--t3);font-size:12px;">Cargando...</div></div>'
