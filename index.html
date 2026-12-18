@@ -1885,6 +1885,17 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 .wa-media-doc{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--t1);text-decoration:none;font-size:12.5px;margin-bottom:4px;}
 .wa-msg.con-media{padding:6px;}
 
+/* Escritorio: WhatsApp ocupa exacto el alto de la ventana; la lista y el chat
+   scrollean cada uno por su lado y la barra de escribir queda pegada abajo. */
+@media(min-width:761px){
+  body:has(#page-whatsapp.active){overflow:hidden !important;}
+  body:has(#page-whatsapp.active) .main{overflow:hidden !important;}
+  #page-whatsapp.active{flex:0 0 auto !important;height:calc(100vh - var(--wa-top,150px) - 10px) !important;height:calc(100dvh - var(--wa-top,150px) - 10px) !important;min-height:380px !important;overflow:hidden;margin:0 14px;}
+  #page-whatsapp .wa-shell,#page-whatsapp .wa-lista,#page-whatsapp .wa-chat{min-height:0;}
+  #page-whatsapp .wa-lista-h,#page-whatsapp .wa-chat-h,#page-whatsapp .wa-chat-input,#page-whatsapp #wa-adjunto-prev{flex-shrink:0;}
+  #page-whatsapp .wa-lista-body,#page-whatsapp .wa-chat-body{min-height:0;overscroll-behavior:contain;}
+  #page-whatsapp .wa-ia{flex-shrink:0;max-height:30vh;overflow-y:auto;}
+}
 @media(max-width:760px){
   #page-whatsapp.active{height:calc(100vh - 120px);}
   body:has(.ah-nav.abajo) #page-whatsapp.active{height:calc(100vh - 120px - 62px - env(safe-area-inset-bottom));}
@@ -4399,6 +4410,24 @@ async function loadAll(){
     pintarPaginaActiva();
   } catch(e){ console.error(e); }
 }
+
+// Escritorio: mide dónde arranca la página de WhatsApp para que llene justo el alto de la ventana
+function waFijarAlto(){
+  var p=document.getElementById('page-whatsapp');
+  if(!p||!p.classList.contains('active')||window.innerWidth<=760) return;
+  window.scrollTo(0,0); var m=document.querySelector('.main'); if(m) m.scrollTop=0;
+  var t=Math.max(0,Math.round(p.getBoundingClientRect().top));
+  document.documentElement.style.setProperty('--wa-top',t+'px');
+}
+(function(){
+  function init(){
+    var p=document.getElementById('page-whatsapp'); if(!p) return;
+    new MutationObserver(function(){ requestAnimationFrame(waFijarAlto); }).observe(p,{attributes:true,attributeFilter:['class']});
+    window.addEventListener('resize',function(){ requestAnimationFrame(waFijarAlto); });
+    waFijarAlto();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
 
 function pintarPaginaActiva(){
   const activa = id => {
@@ -12611,6 +12640,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
+      'NUEVO 18/12/2026 \u2014 Escritorio: la pantalla de WhatsApp queda fija al alto de la ventana (no scrollea toda la p\u00E1gina). La lista de conversaciones y el chat scrollean cada uno por su lado, la barra de escribir queda siempre pegada abajo y el panel del Asistente tiene alto m\u00E1ximo (30% de la pantalla) con su propio scroll. Celular sin cambios.',
       'NUEVO 18/12/2026 \u2014 WhatsApp redise\u00F1ado (maqueta aprobada): Responder agrupado en Respondi\u00F3 al presupuesto / Listo para cotizar / Faltan datos (cerrado, sale solo a los 3 d\u00EDas). \u00CDconos por rubro, marcas EN CAT\u00C1LOGO / FALTA CHASIS / compra seguido. Panel derecho = Ficha de cotizaci\u00F3n (veh\u00EDculo, chasis 17 caracteres, pedido, coincidencias del Cat\u00E1logo solo como referencia: no se env\u00EDa nada solo). Volver a escribir ordenado por accesorios y valor, sin clientes que compran seguido.',
       'NUEVO 18/12/2026 \u2014 Presupuestos pasados por WhatsApp: un trigger en wa_msgs (wa_marcar_presupuesto) marca wa_hilos.presup_wa_en cuando sale un mensaje con precio. Esos chats salen de Responder y van a Volver a escribir a los 2-15 d\u00EDas (seg_wa_n/seg_wa_en). Aunque el cliente conteste despu\u00E9s (gracias, voy a mirar), no vuelve a Responder; los 2-15 d\u00EDas se cuentan desde su \u00FAltimo mensaje.',
       'NUEVO 18/12/2026 \u2014 WhatsApp simplificado: solo 3 pesta\u00F1as. \uD83C\uDFAF Responder = pidi\u00F3 algo o se le prometi\u00F3 presupuesto y falta pasarlo (muestra veh\u00EDculo y pieza); al enviar el presupuesto pasa a \uD83D\uDCE8 Volver a escribir. Se quitaron Oportunidad, Vender, Atendiendo, Calificando, Filtrados y Reporte. El globito del men\u00FA cuenta chats sin leer (no mensajes); se marcaron como le\u00EDdos los viejos (copia en wa_no_leidos_backup_20261218).',
