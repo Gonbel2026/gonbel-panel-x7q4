@@ -23179,7 +23179,7 @@ async function waAbrir(hiloId){
     + '<div class="wa-chat-body" id="wa-chat-body"><div style="text-align:center;color:var(--t3);font-size:12px;">Cargando...</div></div>'
     + '<div id="wa-adjunto-prev"></div>'
     + '<div class="wa-chat-input">'
-      + '<input type="file" id="wa-file-input" accept="image/*,video/*,audio/*,.pdf" style="display:none;" onchange="waArchivoElegido(this,'+hiloId+')">'
+      + '<input type="file" id="wa-file-input" accept="image/*,video/*,audio/*,.pdf" multiple style="display:none;" onchange="waArchivoElegido(this,'+hiloId+')">'
       + '<button type="button" class="wa-attach-btn" title="Adjuntar foto, video o archivo" onclick="document.getElementById(\'wa-file-input\').click()">📎</button>'
       + '<textarea id="wa-input-txt" rows="1" placeholder="Escribir mensaje" onkeydown="waTeclaInput(event,'+hiloId+')" oninput="waAjustarAlto(this)" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:16px;padding:10px 16px;color:var(--t1);font-size:13.5px;outline:none;resize:none;max-height:110px;font-family:inherit;line-height:1.4;"></textarea>'
       + '<button class="btn btn-primary" onclick="waEnviar('+hiloId+')">Enviar</button>'
@@ -23333,57 +23333,62 @@ async function waEnviar(hiloId){
 
 const WA_MEDIA_BUCKET = 'wa-media';
 
+// 18/12/2026: se pueden elegir varias fotos/archivos de una vez (hasta 10). Se mandan en orden, uno por uno;
+// el texto escrito en el cuadro va como descripción de la primera.
 async function waArchivoElegido(input, hiloId){
-  const file = input.files && input.files[0];
+  const files = Array.from(input.files || []).slice(0, 10);
+  const extra = (input.files ? input.files.length : 0) - files.length;
   input.value = '';
-  if(!file) return;
-
+  if(!files.length) return;
   const prev = document.getElementById('wa-adjunto-prev');
-  if(prev) prev.innerHTML = '<div class="wa-adjunto-subiendo">⏳ Subiendo '+(file.type.startsWith('image/')?'foto':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'archivo')+'…</div>';
-
+  const captionInput = document.getElementById('wa-input-txt');
+  let caption = (captionInput && captionInput.value.trim()) || '';
+  if(captionInput){ captionInput.value = ''; captionInput.style.height = 'auto'; }
+  let ok = 0, fallos = [];
+  for(let i = 0; i < files.length; i++){
+    const file = files[i];
+    if(prev) prev.innerHTML = '<div class="wa-adjunto-subiendo">⏳ Enviando '+(files.length>1 ? (i+1)+' de '+files.length : (file.type.startsWith('image/')?'foto':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'archivo'))+'…</div>';
+    try {
+      await waSubirAdjunto(file, hiloId, i === 0 ? caption : '');
+      ok++;
+    } catch(e){ fallos.push(file.name + ': ' + (e.message||e)); }
+  }
+  if(prev) prev.innerHTML = '';
+  if(fallos.length) showToast('No se pudo enviar '+fallos.length+' de '+files.length+': '+fallos[0], 'error');
+  else if(files.length > 1) showToast('✅ '+ok+' archivos enviados', 'success');
+  if(extra > 0) showToast('Se enviaron solo los primeros 10; elegí el resto en otra tanda', 'error');
   try {
-    const esImagen = file.type.startsWith('image/');
-    const esVideo = file.type.startsWith('video/');
-    const esAudio = file.type.startsWith('audio/');
-    const tipo = esImagen ? 'imagen' : esVideo ? 'video' : esAudio ? 'audio' : 'documento';
-
-    let blob = file, contentType = file.type || 'application/octet-stream';
-    if(esImagen){
-      try { blob = await foComprimir(file, 1600, 0.85); contentType = 'image/jpeg'; }
-      catch(e){ /* si falla la compresión, se sube el original tal cual */ blob = file; }
-    }
-
-    const nombreLimpio = foLimpiarNombre(file.name) + (esImagen ? '.jpg' : (file.name.match(/\.[^.]+$/)||[''])[0]);
-    const path = hiloId + '/' + Date.now() + '_' + nombreLimpio;
-
-    const up = await fetch(SB_URL + '/storage/v1/object/' + WA_MEDIA_BUCKET + '/' + path, {
-      method: 'POST',
-      headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': contentType},
-      body: blob
-    });
-    if(!up.ok){ const det = await up.text().catch(()=>''); throw new Error('Storage ' + up.status + ' ' + det.slice(0,120)); }
-
-    const media_url = SB_URL + '/storage/v1/object/public/' + WA_MEDIA_BUCKET + '/' + path;
-    const captionInput = document.getElementById('wa-input-txt');
-    const caption = (captionInput && captionInput.value.trim()) || '';
-    if(captionInput){ captionInput.value = ''; captionInput.style.height = 'auto'; }
-
-    if(prev) prev.innerHTML = '';
-
-    await sbFetch('/functions/v1/wa-enviar','POST',{
-      hilo_id: hiloId, texto: caption || null, tipo: tipo,
-      media_url: media_url, media_mime: contentType, media_nombre: file.name,
-      autor: currentUser ? currentUser.role : 'lucas'
-    });
     await waCargarMensajes(hiloId);
     await waCargar(true);
     var h = waHilos.find(function(x){return x.id===hiloId;});
     if(h){ h.ia_pausada = true; h.pausada_por = currentUser?currentUser.role:'lucas'; }
     waAbrir(hiloId);
-  } catch(e){
-    if(prev) prev.innerHTML = '';
-    showToast('No se pudo adjuntar: ' + (e.message||e), 'error');
+  } catch(e){}
+}
+async function waSubirAdjunto(file, hiloId, caption){
+  const esImagen = file.type.startsWith('image/');
+  const esVideo = file.type.startsWith('video/');
+  const esAudio = file.type.startsWith('audio/');
+  const tipo = esImagen ? 'imagen' : esVideo ? 'video' : esAudio ? 'audio' : 'documento';
+  let blob = file, contentType = file.type || 'application/octet-stream';
+  if(esImagen){
+    try { blob = await foComprimir(file, 1600, 0.85); contentType = 'image/jpeg'; }
+    catch(e){ blob = file; }
   }
+  const nombreLimpio = foLimpiarNombre(file.name) + (esImagen ? '.jpg' : (file.name.match(/\.[^.]+$/)||[''])[0]);
+  const path = hiloId + '/' + Date.now() + '_' + Math.random().toString(36).slice(2,6) + '_' + nombreLimpio;
+  const up = await fetch(SB_URL + '/storage/v1/object/' + WA_MEDIA_BUCKET + '/' + path, {
+    method: 'POST',
+    headers: {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': contentType},
+    body: blob
+  });
+  if(!up.ok){ const det = await up.text().catch(()=>''); throw new Error('Storage ' + up.status + ' ' + det.slice(0,120)); }
+  const media_url = SB_URL + '/storage/v1/object/public/' + WA_MEDIA_BUCKET + '/' + path;
+  await sbFetch('/functions/v1/wa-enviar','POST',{
+    hilo_id: hiloId, texto: caption || null, tipo: tipo,
+    media_url: media_url, media_mime: contentType, media_nombre: file.name,
+    autor: currentUser ? currentUser.role : 'lucas'
+  });
 }
 
 async function waToggleIA(hiloId){
