@@ -12569,6 +12569,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
+      'NUEVO 18/12/2026 \u2014 Presupuestos pasados por WhatsApp: un trigger en wa_msgs (wa_marcar_presupuesto) marca wa_hilos.presup_wa_en cuando sale un mensaje con precio. Esos chats salen de Responder y van a Volver a escribir a los 2-15 d\u00EDas (seg_wa_n/seg_wa_en). Si el cliente responde despu\u00E9s, vuelve a Responder como \u201Crespondi\u00F3 al presupuesto\u201D.',
       'NUEVO 18/12/2026 \u2014 WhatsApp simplificado: solo 3 pesta\u00F1as. \uD83C\uDFAF Responder = pidi\u00F3 algo o se le prometi\u00F3 presupuesto y falta pasarlo (muestra veh\u00EDculo y pieza); al enviar el presupuesto pasa a \uD83D\uDCE8 Volver a escribir. Se quitaron Oportunidad, Vender, Atendiendo, Calificando, Filtrados y Reporte. El globito del men\u00FA cuenta chats sin leer (no mensajes); se marcaron como le\u00EDdos los viejos (copia en wa_no_leidos_backup_20261218).',
       'NUEVO 13/12/2026 \u2014 EMBUDO DE VENTAS: cada chat lo lee la funci\u00F3n wa-clasificar (Claude Haiku; si no hay cr\u00E9dito usa una clasificaci\u00F3n b\u00E1sica) y lo ubica en \u2B50 oportunidad (accesorios alta gama, pedidos grandes) \u00B7 \uD83D\uDD25 para vender (datos completos, cliente conocido, quiere pagar, reclamo) \u00B7 \uD83D\uDC64 atendiendo (un vendedor contest\u00F3 en 72 h) \u00B7 \uD83D\uDFE1 calificando \u00B7 \uD83D\uDD35 curioso \u00B7 \u26AA otro. Pesta\u00F1a \uD83C\uDFAF Responder = chats importantes esperando respuesta, el que m\u00E1s espera arriba',
       'Panel del asistente arriba de cada chat: resumen, pieza/veh\u00EDculo/chasis detectados, qu\u00E9 falta, respuesta sugerida editable y bot\u00F3n \uD83D\uDCF1 Abrir en WhatsApp (abre el chat en el celular con el mensaje escrito: el vendedor solo toca enviar). Se puede mover de etapa a mano',
@@ -22224,8 +22225,15 @@ function waViejo(h){
 }
 // 18/12/2026: "Responder" = quedó algo por pasarle al cliente: pidió una pieza o le prometimos presupuesto y todavía NO se le envió.
 // Cuando se le manda el presupuesto, el chat sale de acá y pasa a "Volver a escribir".
+// 18/12/2026 (Lucas): si ya se le pasó un presupuesto con precio por WhatsApp (presup_wa_en, lo marca un trigger en la base)
+// y el cliente no volvió a escribir, el chat va a "Volver a escribir", nunca a Responder.
+// Si el cliente escribió DESPUÉS del presupuesto, sí aparece en Responder marcado "respondió al presupuesto".
+function waPresupYaPasado(h){ return !!h.presup_wa_en && (!h.ultimo_entrante_en || new Date(h.ultimo_entrante_en) <= new Date(h.presup_wa_en)); }
+function waRespondioPresup(h){ return !!h.presup_wa_en && !!h.ultimo_entrante_en && new Date(h.ultimo_entrante_en) > new Date(h.presup_wa_en) && waEsperando(h); }
 function waEsPendienteCotizar(h){
   if(h.descartada) return false;
+  if(waPresupYaPasado(h)) return false;
+  if(waRespondioPresup(h)) return true;
   if((Date.now() - new Date(h.ultimo_msg_en||0).getTime()) > 10*86400000) return false;
   var o = waVehPedido(h);
   if(o) return !waVehPresup(o) && !/entreg|devol|cancel|descart|perd|compr/i.test(o.estado||'');
@@ -22252,11 +22260,50 @@ var WA_TAB_TIP = {
   atendiendo:'Alguien del equipo le contestó hace menos de 72 horas (se saca solo cuando pasa ese tiempo)',
   calificando:'Todavía juntando datos con el cliente (sin actividad hace más de '+WA_DIAS_VIEJO+' días, se saca de acá)',
   filtrados:'Curiosos o chats descartados (sin actividad hace más de '+WA_DIAS_VIEJO+' días, se sacan de acá)',
-  seguimientos:'Presupuestos de 2+ días sin respuesta para escribir manualmente',
+  seguimientos:'Presupuestos de 2+ días sin respuesta (del sistema o pasados por WhatsApp) para volver a escribir',
   reporte:'Resumen numérico del embudo', todas:'Todos los chats, sin filtrar'
 };
 var WA_TABS = [['responder','🎯 Responder'],['seguimientos','📨 Volver a escribir'],['todas','Todas']];
-function waSegPendientes(){ try { return (orders||[]).filter(psPendiente); } catch(e){ return []; } }
+var WA_SEG_MAX_DIAS = 15;
+function waSegHiloPendiente(h){
+  if(h.descartada || !waPresupYaPasado(h)) return false;
+  var d = psDias(h.presup_wa_en);
+  if(d < PS_DIAS || d > WA_SEG_MAX_DIAS) return false;
+  var n = parseInt(h.seg_wa_n)||0;
+  if(n >= 2) return false;
+  if(h.seg_wa_en && psDias(h.seg_wa_en) < PS_REPITE) return false;
+  var o = waVehPedido(h);
+  if(o && /aprob|compr|listo|entreg|devol|cancel/i.test(o.estado||'')) return false;
+  return true;
+}
+function waSegPendientes(){
+  var lista = []; try { lista = (orders||[]).filter(psPendiente); } catch(e){}
+  var tels = {}; lista.forEach(function(o){ var t = psTel(o.cliente_tel); if(t) tels[t]=1; });
+  (waHilos||[]).forEach(function(h){
+    if(waSegHiloPendiente(h) && !tels[h.wa_id]) lista.push({_hilo:h, id:'h'+h.id});
+  });
+  return lista;
+}
+function waSegFecha(x){ return x._hilo ? x._hilo.presup_wa_en : psEnviado(x); }
+function waSegVeh(h){ var d = h.ia_datos||{}; var v = [d.marca,d.modelo,d.anio].filter(Boolean).join(' ');
+  if(v) return v; var m = String(h.presup_wa_txt||'').match(/PRESUPUESTO\s+([^\n]{3,40})/i); return m ? m[1].trim() : ''; }
+function waSegMensajeHilo(h){
+  var nom = String(h.nombre||'').trim().split(/\s+/)[0] || '';
+  var saludo = psSaludo() + (/^[a-záéíóúñ]+$/i.test(nom) ? ', ' + nom.charAt(0).toUpperCase() + nom.slice(1).toLowerCase() : '') + '.';
+  var veh = waSegVeh(h), que = 'el presupuesto que le pasamos' + (veh ? ' para su ' + veh : '');
+  if((parseInt(h.seg_wa_n)||0) >= 1) return saludo + ' Le escribimos de Gonbel Imports. ¿Pudo ver ' + que + '? Si quiere lo ajustamos o le aclaramos cualquier duda. ¡Quedamos atentos!';
+  return saludo + ' Le escribimos de Gonbel Imports. ¿Qué le pareció ' + que + '? ¿Desea proseguir con la compra?';
+}
+async function waSegEscribirHilo(hid){
+  var h = (waHilos||[]).find(function(x){return String(x.id)===String(hid);}); if(!h) return;
+  window.open('https://wa.me/' + h.wa_id + '?text=' + encodeURIComponent(waSegMensajeHilo(h)), '_blank');
+  var n = (parseInt(h.seg_wa_n)||0) + 1, ahora = new Date().toISOString();
+  try { await sbFetch('/rest/v1/wa_hilos?id=eq.'+h.id,'PATCH',{seg_wa_n:n, seg_wa_en:ahora}); h.seg_wa_n = n; h.seg_wa_en = ahora; } catch(e){}
+}
+async function waSegOcultarHilo(hid){
+  var h = (waHilos||[]).find(function(x){return String(x.id)===String(hid);}); if(!h) return;
+  try { await sbFetch('/rest/v1/wa_hilos?id=eq.'+h.id,'PATCH',{seg_wa_n:9}); h.seg_wa_n = 9; showToast('Listo, no aparece más','success'); } catch(e){ showToast('No se pudo guardar','error'); }
+}
 function waPintarTabs(){
   var cont = document.getElementById('wa-tabs'); if(!cont) return;
   cont.innerHTML = WA_TABS.map(function(t){
@@ -22304,6 +22351,7 @@ function waRenderLista(){
     var nv = WA_NIVEL[waNivelDe(h)] || WA_NIVEL.curioso;
     var tag = '<span class="wa-nivel" style="color:'+nv.c+';background:'+nv.bg+';">'+nv.e+' '+nv.t.toUpperCase()+'</span>';
     if(waAtendiendoActivo(h)) tag += '<span class="wa-nivel" style="color:'+WA_NIVEL.atendiendo.c+';background:'+WA_NIVEL.atendiendo.bg+';">👤 ATENDIENDO</span>';
+    if(waRespondioPresup(h)) tag += '<span class="wa-nivel" style="color:#25D366;background:rgba(37,211,102,.12);">💬 RESPONDIÓ AL PRESUPUESTO</span>';
     if(h.alerta) tag += '<span class="wa-nivel" style="color:var(--red);background:rgba(239,68,68,.14);">⚠ '+esc(h.alerta).toUpperCase()+'</span>';
     var linea = h.resumen ? '🤖 '+esc(h.resumen) : esc(h.ultimo_msg||'');
     if(waFiltroActual==='responder'){
@@ -22713,12 +22761,14 @@ async function waCambiarEtapa(hiloId, etapa){
 // ── 📨 Seguimientos: presupuestos de 48 h+ sin respuesta, uno detrás del otro ──
 var waSegCola = null, waSegIdx = 0;
 function waPintarSeguimientos(cont){
-  var lista = waSegPendientes().sort(function(a,b){ return ((b.interesado?1:0)-(a.interesado?1:0)) || (psDias(psEnviado(b))-psDias(psEnviado(a))); });
+  var lista = waSegPendientes().sort(function(a,b){ return ((b.interesado?1:0)-(a.interesado?1:0)) || (psDias(waSegFecha(b))-psDias(waSegFecha(a))); });
   var html = '';
   if(waSegCola && waSegIdx < waSegCola.length){
-    var o = (orders||[]).find(function(x){return String(x.id)===String(waSegCola[waSegIdx]);});
+    var cid = String(waSegCola[waSegIdx]), hc = cid.charAt(0)==='h' ? (waHilos||[]).find(function(x){return 'h'+x.id===cid;}) : null;
+    var o = hc ? null : (orders||[]).find(function(x){return String(x.id)===cid;});
     html += '<div class="wa-seg-cola"><b>▶ Seguimiento '+(waSegIdx+1)+' de '+waSegCola.length+'</b>'
       + (o ? '<div style="margin:5px 0;">'+esc(o.cliente_nombre||'')+' · '+esc(o.numero_pedido||o.numero||'')+'</div><div style="font-size:12px;color:var(--t3);margin-bottom:8px;">“'+esc(psMensaje(o))+'”</div>' : '')
+      + (hc ? '<div style="margin:5px 0;">'+esc(hc.nombre||hc.nombre_perfil||hc.wa_id)+'</div><div style="font-size:12px;color:var(--t3);margin-bottom:8px;">“'+esc(waSegMensajeHilo(hc))+'”</div>' : '')
       + '<div class="wa-ia-btns"><button type="button" class="btn wa-btn-wa" onclick="waSegSiguiente()">📱 Abrir WhatsApp ('+(waSegIdx+1)+'/'+waSegCola.length+')</button>'
       + '<button type="button" class="btn btn-ghost" onclick="waSegSaltar()">Saltar</button>'
       + '<button type="button" class="btn btn-ghost" onclick="waSegCola=null;waRenderLista()">Terminar</button></div></div>';
@@ -22726,9 +22776,20 @@ function waPintarSeguimientos(cont){
     html += '<div class="wa-seg-cola">✅ Listo, se escribió a todos.</div>'; waSegCola = null;
   }
   if(!lista.length){ cont.innerHTML = html + '<div style="padding:24px;text-align:center;color:var(--t3);font-size:12.5px;">✅ Ningún presupuesto esperando seguimiento.</div>'; return; }
-  if(!waSegCola) html += '<div style="padding:10px 12px;"><button type="button" class="btn wa-btn-wa" style="width:100%;padding:10px;" onclick="waSegEmpezar()">▶ Escribir a todos ('+lista.filter(function(o){return psTel(o.cliente_tel);}).length+')</button>'
-    + '<div style="font-size:11.5px;color:var(--t3);margin-top:6px;line-height:1.4;">Presupuestos enviados hace 2+ días sin respuesta. Se abre cada chat con el mensaje ya escrito: tocás enviar en WhatsApp, volvés acá y seguís con el próximo.</div></div>';
+  if(!waSegCola) html += '<div style="padding:10px 12px;"><button type="button" class="btn wa-btn-wa" style="width:100%;padding:10px;" onclick="waSegEmpezar()">▶ Escribir a todos ('+lista.filter(function(o){return o._hilo || psTel(o.cliente_tel);}).length+')</button>'
+    + '<div style="font-size:11.5px;color:var(--t3);margin-top:6px;line-height:1.4;">Presupuestos enviados hace 2+ días sin respuesta (del sistema o pasados por WhatsApp). Se abre cada chat con el mensaje ya escrito: tocás enviar en WhatsApp, volvés acá y seguís con el próximo.</div></div>';
   html += lista.map(function(o){
+    if(o._hilo){
+      var h = o._hilo, dh = psDias(h.presup_wa_en), sh = parseInt(h.seg_wa_n)||0, vh = waSegVeh(h);
+      return '<div class="wa-item" style="cursor:pointer;" onclick="waAbrir('+h.id+')">'
+        + '<div class="wa-ava">📨</div>'
+        + '<div class="wa-item-body"><div class="wa-item-nombre">'+esc(h.nombre||h.nombre_perfil||h.wa_id)+(h.es_cliente?' <span style="color:#25D366;" title="Ya es cliente">●</span>':'')+' <span style="font-size:11px;color:var(--t3);">WhatsApp</span></div>'
+        + '<div class="wa-item-msg">'+esc(vh)+'</div>'
+        + '<div class="wa-espera'+(dh>=5?' rojo':'')+'">⏰ '+dh+' días'+(sh?' · ya se le escribió '+sh+' vez':'')+'</div></div>'
+        + '<button type="button" class="btn wa-btn-wa" style="align-self:center;font-size:12px;padding:6px 10px;" onclick="event.stopPropagation();waSegEscribirHilo('+h.id+');setTimeout(waRenderLista,600)">💬</button>'
+        + '<button type="button" class="btn btn-ghost" style="align-self:center;font-size:11px;padding:6px 8px;margin-left:4px;" title="Ya respondió / no seguir" onclick="event.stopPropagation();waSegOcultarHilo('+h.id+');setTimeout(waRenderLista,600)">✕</button>'
+        + '</div>';
+    }
     var d = psDias(psEnviado(o)), seg = parseInt(o.seguimiento_n)||0, veh = [o.marca,o.modelo,o['año']].filter(Boolean).join(' ');
     return '<div class="wa-item" style="cursor:default;">'
       + '<div class="wa-ava">'+(o.interesado?'🔥':'📨')+'</div>'
@@ -22742,15 +22803,15 @@ function waPintarSeguimientos(cont){
   cont.innerHTML = html;
 }
 function waSegEmpezar(){
-  waSegCola = waSegPendientes().filter(function(o){return psTel(o.cliente_tel);})
-    .sort(function(a,b){ return ((b.interesado?1:0)-(a.interesado?1:0)) || (psDias(psEnviado(b))-psDias(psEnviado(a))); })
+  waSegCola = waSegPendientes().filter(function(o){return o._hilo || psTel(o.cliente_tel);})
+    .sort(function(a,b){ return ((b.interesado?1:0)-(a.interesado?1:0)) || (psDias(waSegFecha(b))-psDias(waSegFecha(a))); })
     .map(function(o){return o.id;});
   waSegIdx = 0; waRenderLista();
 }
 async function waSegSiguiente(){
   if(!waSegCola) return;
-  var id = waSegCola[waSegIdx];
-  await psEscribir(id);
+  var id = String(waSegCola[waSegIdx]);
+  if(id.charAt(0)==='h') await waSegEscribirHilo(id.slice(1)); else await psEscribir(id);
   waSegIdx++; waRenderLista();
 }
 function waSegSaltar(){ if(!waSegCola) return; waSegIdx++; waRenderLista(); }
