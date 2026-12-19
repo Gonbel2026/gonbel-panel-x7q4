@@ -1916,6 +1916,34 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 #page-whatsapp .wa-fi-prod{padding:5px;gap:7px;}
 #page-whatsapp .wa-fi-prod img,#page-whatsapp .wa-fi-sinfoto{width:48px;height:36px;}
 @media(max-width:700px){#page-whatsapp .wa-fi-grid{grid-template-columns:1fr 1fr;}}
+/* Carrito desde el Catálogo (18/12) */
+.wa-btn-cat{border-color:rgba(74,222,128,.45)!important;color:#86efac!important}
+.wa-cat-n{background:#22c55e;color:#04140a;border-radius:9px;padding:0 6px;font-size:10.5px;font-weight:800;margin-left:3px}
+.wcar-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px}
+.wcar{background:#0f1726;border:1px solid var(--brd);border-radius:14px;width:min(1100px,100%);height:min(86vh,800px);display:flex;flex-direction:column;overflow:hidden}
+.wcar-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--brd);font-weight:700;color:var(--t1)}
+.wcar-cols{flex:1;display:flex;min-height:0}
+.wcar-izq{flex:1.3;display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--brd)}
+.wcar-der{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.wcar-fil{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--brd);flex-wrap:wrap}
+.wcar-fil input,.wcar-fil select{background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:8px;color:var(--t1);padding:6px 9px;font-size:12.5px}
+.wcar-fil input{flex:1;min-width:140px}
+.wcar-lista{flex:1;overflow-y:auto;padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;align-content:start}
+.wcar-p{border:1px solid var(--brd);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03);display:flex;flex-direction:column;cursor:pointer}
+.wcar-p.sug{border-color:rgba(74,222,128,.5)}
+.wcar-p.en{outline:2px solid #22c55e}
+.wcar-p img,.wcar-p .sf{width:100%;height:120px;object-fit:cover;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:11px}
+.wcar-p .tx{padding:6px 8px;font-size:12px;color:var(--t2)}
+.wcar-p .tx b{display:block;color:var(--t1);font-size:12.5px}
+.wcar-sec{grid-column:1/-1;font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--t3);margin-top:4px}
+.wcar-items{flex:1;overflow-y:auto;padding:8px 12px}
+.wcar-it{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px;color:var(--t2)}
+.wcar-it img,.wcar-it .sf{width:58px;height:46px;border-radius:6px;object-fit:cover;background:rgba(255,255,255,.05);flex-shrink:0}
+.wcar-it b{color:var(--t1)}
+.wcar-it input{width:46px;background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:6px;color:var(--t1);padding:2px 4px;font-size:12px}
+.wcar-pie{padding:10px 12px;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:7px}
+.wcar-tot{font-size:15px;font-weight:800;color:var(--t1);display:flex;justify-content:space-between}
+@media(max-width:760px){.wcar-ov{padding:0}.wcar{height:100%;border-radius:0}.wcar-cols{flex-direction:column}.wcar-izq{border-right:none;border-bottom:1px solid var(--brd)}}
 @media(max-width:760px){
   #page-whatsapp.active{height:calc(100vh - 120px);}
   body:has(.ah-nav.abajo) #page-whatsapp.active{height:calc(100vh - 120px - 62px - env(safe-area-inset-bottom));}
@@ -12660,6 +12688,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
+      'NUEVO 18/12/2026 \u2014 Bot\u00F3n \uD83D\uDECD\uFE0F Cat\u00E1logo en la ficha de cada chat (reemplaza el bloque de coincidencias): abre un carrito para ese cliente con los productos del Cat\u00E1logo, sugeridos arriba seg\u00FAn veh\u00EDculo y piezas, filtro por modelo y buscador; cantidades y total. Copiar texto, o Enviar todo al chat (cada producto con foto + descripci\u00F3n + precio por wa-enviar, y al final el resumen con el total; marca presup_wa_en). Solo se env\u00EDa al tocar el bot\u00F3n y confirmar.',
       'NUEVO 18/12/2026 \u2014 Ficha de cotizaci\u00F3n y encabezado del chat compactos: nombre y n\u00FAmero en una sola l\u00EDnea, Veh\u00EDculo / Chasis / Pedido / Piezas en una fila de 4 columnas, letras y botones m\u00E1s chicos. Misma informaci\u00F3n, deja m\u00E1s lugar para leer el chat.',
       'NUEVO 18/12/2026 \u2014 Escritorio: la pantalla de WhatsApp queda fija al alto de la ventana (no scrollea toda la p\u00E1gina). La lista de conversaciones y el chat scrollean cada uno por su lado, la barra de escribir queda siempre pegada abajo y el panel del Asistente tiene alto m\u00E1ximo (30% de la pantalla) con su propio scroll. Celular sin cambios.',
       'NUEVO 18/12/2026 \u2014 WhatsApp redise\u00F1ado (maqueta aprobada): Responder agrupado en Respondi\u00F3 al presupuesto / Listo para cotizar / Faltan datos (cerrado, sale solo a los 3 d\u00EDas). \u00CDconos por rubro, marcas EN CAT\u00C1LOGO / FALTA CHASIS / compra seguido. Panel derecho = Ficha de cotizaci\u00F3n (veh\u00EDculo, chasis 17 caracteres, pedido, coincidencias del Cat\u00E1logo solo como referencia: no se env\u00EDa nada solo). Volver a escribir ordenado por accesorios y valor, sin clientes que compran seguido.',
@@ -22534,7 +22563,7 @@ async function waCat2Cargar(){
     var r = await Promise.all([
       sbFetch('/rest/v1/catalogo_marcas?select=id,nombre'),
       sbFetch('/rest/v1/catalogo_modelos?select=id,marca_id,nombre,detalle'),
-      sbFetch('/rest/v1/catalogo_productos?select=id,modelo_id,nombre,precio_gs,plazo,compat,activo&limit=2000'),
+      sbFetch('/rest/v1/catalogo_productos?select=id,modelo_id,nombre,descripcion,precio_gs,plazo,compat,activo,orden&order=orden.asc&limit=2000'),
       sbFetch('/rest/v1/catalogo_fotos?select=producto_id,url,orden&order=orden.asc&limit=5000')
     ]);
     WA_CAT2 = {marcas:r[0]||[], modelos:r[1]||[], productos:(r[2]||[]).filter(function(p){return p.activo!==false;}), fotos:r[3]||[]};
@@ -22736,11 +22765,11 @@ function waFicha(h){
         + '<div><span class="wa-fi-lbl">PIEZAS PEDIDAS</span><b>'+(waPiezasTxt(h, o, v) ? esc(waPiezasTxt(h, o, v)) : '<span style="color:var(--t3);">Sin definir</span>')+'</b></div>'
       + '</div>'
       + (h.alerta ? '<div class="wa-ia-row" style="font-size:12px;color:var(--red);font-weight:700;">⚠ '+esc(h.alerta)+'</div>' : '')
-      + catHtml
       + waPanelExtrasSinBoton(h, o)
       + '<div class="wa-ia-btns wa-fi-btns">'
         + '<button type="button" class="btn wa-btn-presu" onclick="waArmarPresupuesto('+h.id+')">📋 '+(abierto ? 'Cotizar en el pedido '+esc(o.numero_pedido||o.numero||'') : 'Armar presupuesto')+'</button>'
         + (!ch.ok ? '<button type="button" class="btn btn-ghost" onclick="waPedirChasis()" title="Escribe el pedido de chasis en el cuadro de abajo; vos lo enviás">🔎 Pedir chasis</button>' : '')
+        + '<button type="button" class="btn btn-ghost wa-btn-cat" onclick="waCarritoAbrir('+h.id+')" title="Armar un carrito con productos del Catálogo para este cliente">🛍️ Catálogo'+(ms.length?' <span class="wa-cat-n">'+ms.length+'</span>':'')+'</button>'
         + '<button type="button" class="btn wa-btn-wa" onclick="waAbrirWhatsApp('+h.id+')">📱 Abrir en WhatsApp</button>'
         + '<button type="button" class="btn btn-ghost" onclick="waReanalizar('+h.id+')">🔄 Reanalizar</button>'
         + '<button type="button" class="btn btn-ghost" onclick="waDescartarChat('+h.id+')" title="Sacar este chat de las listas">✕ Descartar</button>'
@@ -22748,6 +22777,129 @@ function waFicha(h){
       + sug
     + '</div>'
   + '</div>';
+}
+// ══════ 18/12/2026: Carrito desde el Catálogo para un chat de WhatsApp ══════
+var WCAR = {hilo:null, items:[], q:'', mod:''};
+function wcarFoto(pid){ var f = (WA_CAT2&&WA_CAT2.fotos||[]).find(function(x){return x.producto_id===pid;}); return f ? f.url : ''; }
+function wcarModeloTxt(mid){
+  var m = (WA_CAT2.modelos||[]).find(function(x){return x.id===mid;}); if(!m) return '';
+  var mk = (WA_CAT2.marcas||[]).find(function(x){return x.id===m.marca_id;});
+  return (mk?mk.nombre+' ':'') + m.nombre + (m.detalle?' ('+m.detalle+')':'');
+}
+async function waCarritoAbrir(hiloId){
+  await waCat2Cargar();
+  var h = waHilos.find(function(x){return x.id===hiloId;}); if(!h) return;
+  if(WCAR.hilo !== hiloId) WCAR = {hilo:hiloId, items:[], q:'', mod:''};
+  var o = waVehPedido(h), v = waVehDatos(h, o);
+  var mod = waNorm(v.modelo).replace(/\s+/g,'');
+  if(!WCAR.mod && mod){
+    var mm = WA_CAT2.modelos.find(function(m){ var c = waNorm(m.nombre).replace(/\s+/g,''), d = waNorm(m.detalle).replace(/\s+/g,''); return c===mod || (d && d===mod); });
+    if(mm) WCAR.mod = String(mm.id);
+  }
+  var ov = document.getElementById('wcar-ov');
+  if(!ov){ ov = document.createElement('div'); ov.id = 'wcar-ov'; ov.className = 'wcar-ov'; ov.onclick = function(e){ if(e.target===ov) waCarritoCerrar(); }; document.body.appendChild(ov); }
+  var veh = [v.marca, v.modelo, v.anio].filter(Boolean).join(' ');
+  var opts = '<option value="">Todos los modelos</option>' + WA_CAT2.modelos.slice().sort(function(a,b){ return wcarModeloTxt(a.id).localeCompare(wcarModeloTxt(b.id)); })
+    .map(function(m){ return '<option value="'+m.id+'"'+(String(m.id)===WCAR.mod?' selected':'')+'>'+esc(wcarModeloTxt(m.id))+'</option>'; }).join('');
+  ov.innerHTML = '<div class="wcar">'
+    + '<div class="wcar-h">🛍️ Carrito para '+esc(h.nombre||h.wa_id)+(veh?' <span style="font-weight:500;color:var(--t3);font-size:12.5px;">· '+esc(veh)+'</span>':'')
+      + '<button class="btn btn-ghost" style="margin-left:auto;padding:4px 10px;" onclick="waCarritoCerrar()">✕</button></div>'
+    + '<div class="wcar-cols">'
+      + '<div class="wcar-izq"><div class="wcar-fil"><input id="wcar-q" placeholder="Buscar producto…" value="'+esc(WCAR.q)+'" oninput="WCAR.q=this.value;wcarPintarLista()"><select onchange="WCAR.mod=this.value;wcarPintarLista()">'+opts+'</select></div><div class="wcar-lista" id="wcar-lista"></div></div>'
+      + '<div class="wcar-der"><div style="padding:9px 12px;border-bottom:1px solid var(--brd);font-size:12px;font-weight:700;color:var(--t3);letter-spacing:.5px;">CARRITO</div><div class="wcar-items" id="wcar-items"></div><div class="wcar-pie" id="wcar-pie"></div></div>'
+    + '</div></div>';
+  wcarPintarLista(); wcarPintarCarrito();
+}
+function waCarritoCerrar(){ var ov = document.getElementById('wcar-ov'); if(ov) ov.remove(); }
+function wcarPintarLista(){
+  var cont = document.getElementById('wcar-lista'); if(!cont) return;
+  var h = waHilos.find(function(x){return x.id===WCAR.hilo;});
+  var sugIds = {}; try { waCatMatches(h, waVehPedido(h)).forEach(function(m){ sugIds[m.p.id]=1; }); } catch(e){}
+  var q = waNorm(WCAR.q);
+  var l = (WA_CAT2.productos||[]).filter(function(p){
+    if(WCAR.mod && String(p.modelo_id)!==WCAR.mod) return false;
+    if(q && waNorm(p.nombre+' '+(p.descripcion||'')+' '+wcarModeloTxt(p.modelo_id)).indexOf(q)<0) return false;
+    return true;
+  });
+  var sug = l.filter(function(p){return sugIds[p.id];}), resto = l.filter(function(p){return !sugIds[p.id];});
+  var card = function(p){
+    var f = wcarFoto(p.id), en = WCAR.items.some(function(x){return x.id===p.id;});
+    return '<div class="wcar-p'+(sugIds[p.id]?' sug':'')+(en?' en':'')+'" onclick="wcarToggle('+p.id+')" title="'+(en?'Quitar del carrito':'Agregar al carrito')+'">'
+      + (f ? '<img src="'+esc(f)+'" alt="" loading="lazy">' : '<div class="sf">Sin foto</div>')
+      + '<div class="tx"><b>'+(en?'✔ ':'')+esc(p.nombre)+'</b>'+esc(wcarModeloTxt(p.modelo_id))+'<br>'+(p.precio_gs?'<span style="color:#86efac;font-weight:700;">Gs '+fmtNum(p.precio_gs)+'</span>':'<span style="color:#ffc27a;">Sin precio</span>')+(p.plazo?' · '+esc(p.plazo):'')+'</div></div>';
+  };
+  cont.innerHTML = (sug.length ? '<div class="wcar-sec">SUGERIDOS PARA LO QUE PIDIÓ</div>'+sug.map(card).join('')+(resto.length?'<div class="wcar-sec">OTROS PRODUCTOS</div>':'') : '')
+    + resto.map(card).join('')
+    + (!l.length ? '<div style="grid-column:1/-1;color:var(--t3);font-size:12.5px;padding:20px;text-align:center;">No hay productos con ese filtro.</div>' : '');
+}
+function wcarToggle(pid){
+  var i = WCAR.items.findIndex(function(x){return x.id===pid;});
+  if(i>=0) WCAR.items.splice(i,1);
+  else { var p = WA_CAT2.productos.find(function(x){return x.id===pid;}); if(p) WCAR.items.push({id:p.id, cant:1}); }
+  wcarPintarLista(); wcarPintarCarrito();
+}
+function wcarCant(pid, v){ var it = WCAR.items.find(function(x){return x.id===pid;}); if(it){ it.cant = Math.max(1, parseInt(v)||1); wcarPintarCarrito(); } }
+function wcarProd(it){ return WA_CAT2.productos.find(function(x){return x.id===it.id;}); }
+function wcarTotal(){ var t = 0, sin = 0; WCAR.items.forEach(function(it){ var p = wcarProd(it); if(p && p.precio_gs) t += p.precio_gs*it.cant; else sin++; }); return {t:t, sin:sin}; }
+function wcarPintarCarrito(){
+  var cont = document.getElementById('wcar-items'), pie = document.getElementById('wcar-pie'); if(!cont) return;
+  cont.innerHTML = WCAR.items.length ? WCAR.items.map(function(it){
+    var p = wcarProd(it); if(!p) return ''; var f = wcarFoto(p.id);
+    return '<div class="wcar-it">' + (f ? '<img src="'+esc(f)+'" alt="">' : '<div class="sf"></div>')
+      + '<div style="flex:1;min-width:0;"><b>'+esc(p.nombre)+'</b><div style="font-size:11px;color:var(--t3);">'+esc(wcarModeloTxt(p.modelo_id))+(p.plazo?' · '+esc(p.plazo):'')+'</div>'
+      + (p.descripcion ? '<div style="font-size:11.5px;margin-top:2px;white-space:pre-wrap;">'+esc(p.descripcion)+'</div>' : '')
+      + '<div style="margin-top:4px;display:flex;gap:8px;align-items:center;">Cant. <input type="number" min="1" value="'+it.cant+'" onchange="wcarCant('+p.id+',this.value)"> '
+      + (p.precio_gs ? '<b style="color:#86efac;">Gs '+fmtNum(p.precio_gs*it.cant)+'</b>' : '<span style="color:#ffc27a;">Sin precio</span>')
+      + '<a href="#" style="margin-left:auto;color:var(--t3);font-size:11.5px;" onclick="event.preventDefault();wcarToggle('+p.id+')">Quitar</a></div></div></div>';
+  }).join('') : '<div style="color:var(--t3);font-size:12.5px;padding:20px 4px;text-align:center;">Tocá los productos de la izquierda para agregarlos.</div>';
+  var tt = wcarTotal(), n = WCAR.items.length;
+  pie.innerHTML = '<div class="wcar-tot"><span>Total</span><span>Gs '+fmtNum(tt.t)+'</span></div>'
+    + (tt.sin ? '<div style="font-size:11.5px;color:#ffc27a;">⚠ '+tt.sin+' producto'+(tt.sin===1?'':'s')+' sin precio en el catálogo (no suma al total)</div>' : '')
+    + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+      + '<button class="btn btn-ghost" '+(n?'':'disabled')+' onclick="wcarCopiar()">📋 Copiar texto</button>'
+      + '<button class="btn wa-btn-wa" style="flex:1;" '+(n?'':'disabled')+' onclick="wcarEnviar()">📤 Enviar todo al chat ('+n+')</button>'
+    + '</div>';
+}
+function wcarTextoProd(p, cant){
+  return p.nombre.toUpperCase() + (cant>1?' (x'+cant+')':'')
+    + '\n' + wcarModeloTxt(p.modelo_id)
+    + (p.descripcion ? '\n' + p.descripcion : '')
+    + '\nVALOR: ' + (p.precio_gs ? 'Gs ' + fmtNum(p.precio_gs) + (cant>1?' c/u':'') : 'a consultar')
+    + (p.plazo ? '\nEntrega: ' + p.plazo : '');
+}
+function wcarResumen(){
+  var tt = wcarTotal();
+  return '🛒 *Su selección — Gonbel Imports*\n'
+    + WCAR.items.map(function(it){ var p = wcarProd(it); return p ? '• '+p.nombre+(it.cant>1?' x'+it.cant:'')+' — '+(p.precio_gs?'Gs '+fmtNum(p.precio_gs*it.cant):'a consultar') : ''; }).filter(Boolean).join('\n')
+    + '\n\n*TOTAL: Gs ' + fmtNum(tt.t) + '*' + (tt.sin ? ' (+ ítems a consultar)' : '');
+}
+function wcarCopiar(){
+  var txt = WCAR.items.map(function(it){ var p = wcarProd(it); return p ? wcarTextoProd(p, it.cant) : ''; }).filter(Boolean).join('\n\n') + '\n\n' + wcarResumen();
+  try { navigator.clipboard.writeText(txt); showToast('📋 Texto del carrito copiado','success'); } catch(e){ prompt('Copiá el texto:', txt); }
+}
+async function wcarEnviar(){
+  var hiloId = WCAR.hilo, h = waHilos.find(function(x){return x.id===hiloId;}); if(!h || !WCAR.items.length) return;
+  var n = WCAR.items.length;
+  if(!confirm('¿Mandar al chat de '+(h.nombre||h.wa_id)+' los '+n+' producto'+(n===1?'':'s')+' (cada uno con su foto, descripción y precio) y al final el resumen con el total?\n\nTotal: Gs '+fmtNum(wcarTotal().t))) return;
+  var autor = currentUser ? currentUser.role : 'lucas', fallaron = 0;
+  showToast('Enviando carrito…','info');
+  for(var i=0;i<WCAR.items.length;i++){
+    var it = WCAR.items[i], p = wcarProd(it); if(!p) continue;
+    var f = wcarFoto(p.id), texto = wcarTextoProd(p, it.cant);
+    try {
+      await sbFetch('/functions/v1/wa-enviar','POST', f
+        ? {hilo_id:hiloId, texto:texto, tipo:'imagen', media_url:f, media_mime:'image/jpeg', media_nombre:'producto.jpg', autor:autor}
+        : {hilo_id:hiloId, texto:texto, autor:autor});
+    } catch(e){
+      fallaron++;
+      if(i===0){ showToast('No se pudo enviar (si el cliente no escribió en las últimas 24 h, Meta no lo permite). Usá "Copiar texto".','error'); return; }
+    }
+  }
+  try { await sbFetch('/functions/v1/wa-enviar','POST',{hilo_id:hiloId, texto:wcarResumen(), autor:autor}); } catch(e){ fallaron++; }
+  try { var ahora = new Date().toISOString(); await sbFetch('/rest/v1/wa_hilos?id=eq.'+hiloId,'PATCH',{presup_wa_en: ahora}); h.presup_wa_en = ahora; } catch(e){}
+  showToast(fallaron ? '⚠ Carrito enviado, pero '+fallaron+' mensaje'+(fallaron===1?'':'s')+' falló' : '✅ Carrito enviado al chat', fallaron?'error':'success');
+  WCAR.items = []; waCarritoCerrar();
+  try { await waCargarMensajes(hiloId); await waCargar(true); waAbrir(hiloId); } catch(e){}
 }
 function waPedirChasis(){
   var t = document.getElementById('wa-input-txt'); if(!t) return;
