@@ -24788,16 +24788,17 @@ loadDivisas();
    Objetivo: menos ruido, superficies planas, un solo radio, colores solo para estado.
    Va al final del documento para ganarle a los parches anteriores. */
 :root{
-  --bg:#0f1620;--bg2:#161f2b;--bg3:#1c2634;--bg4:#24303f;--bg5:#2c3a4c;
-  --t1:#edf1f6;--t2:#a9b5c5;--t3:#7d899b;--t4:#5d697a;
-  --brd:rgba(255,255,255,.08);--brda:rgba(255,255,255,.18);
-  --blue:#4f8cff;--cyan:#4f8cff;--green:#33c27a;--amber:#e8a33d;--red:#f25c6e;--purple:#9a8cf2;
+  /* Se mantiene el azul de fondo original del panel (pedido por Lucas 20/12) */
+  --bg:#0d1a2d;--bg2:#152a45;--bg3:#1d3757;--bg4:#254468;--bg5:#2e527d;
+  --t1:#f5f9ff;--t2:#b4c8e2;--t3:#8399b8;--t4:#63799a;
+  --brd:rgba(255,255,255,.10);--brda:rgba(255,255,255,.22);
+  --blue:#3b8eff;--cyan:#3b8eff;--green:#22c47a;--amber:#f0a32a;--red:#ff5a74;--purple:#a78bfa;
 }
-body{background:var(--bg)!important;}
+body{background:linear-gradient(180deg,#16304f 0%,#102542 40%,#0d1a2d 100%)!important;background-attachment:fixed!important;}
 body::before,body::after,.apphead::after{display:none!important;}
 
 /* Cabecera: de ~230px a una franja de 56px */
-.apphead{padding:8px 24px!important;gap:16px!important;background:var(--bg)!important;border-bottom:1px solid var(--brd)!important;min-height:0!important;}
+.apphead{padding:8px 24px!important;gap:16px!important;background:transparent!important;border-bottom:1px solid var(--brd)!important;min-height:0!important;}
 .ah-brand{gap:10px!important;}
 .ah-brand img{width:34px!important;height:34px!important;border-radius:8px!important;box-shadow:none!important;}
 .ah-name{font-size:16px!important;letter-spacing:0!important;font-weight:700!important;}
@@ -24815,7 +24816,7 @@ body::before,body::after,.apphead::after{display:none!important;}
 .ah-u2{display:none!important;}
 
 /* Menú */
-.ah-nav{background:var(--bg)!important;box-shadow:none!important;border-bottom:1px solid var(--brd)!important;padding:0 24px!important;}
+.ah-nav{background:rgba(13,26,45,.55)!important;backdrop-filter:blur(6px);box-shadow:none!important;border-bottom:1px solid var(--brd)!important;padding:0 24px!important;}
 .ah-nav .sb-item{padding:11px 13px!important;font-size:13.5px!important;font-weight:500!important;color:var(--t2)!important;}
 .ah-nav .sb-item.active{color:var(--t1)!important;border-bottom-color:var(--blue)!important;font-weight:600!important;}
 .ah-nav .sb-item .si{opacity:.75;}
@@ -24901,6 +24902,21 @@ body, body *:not([class^="cx-"]):not(code):not(pre){font-family:'Inter',system-u
   .cc2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
   .as-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
   .gb-in{width:160px!important;}
+}
+
+/* Finanzas: números grandes en blanco; el color queda solo en un punto o en lo que está mal */
+[id^="page-fin"] [style*="font-size:19px"],[id^="page-fin"] [style*="font-size:2"],[id^="page-fin"] [style*="font-size:3"],
+[id^="page-fin"] .stat-val,[id^="page-fin"] .dash-pill-n{color:var(--t1)!important;}
+[id^="page-fin"] [style*="text-transform:uppercase"]{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;}
+#fp-kpis .card,#page-financiero .card{background:var(--bg2)!important;}
+/* Lo negativo sí se marca: caja en rojo cuando es negativa la marca el propio panel */
+/* Menú: que entre "+ Nuevo" sin cortarse */
+.ah-acciones .btn-primary .acc-txt{display:none!important;}
+.ah-nav .sb-item{padding:11px 11px!important;}
+@media (max-width:1000px){
+  /* iPad: cabecera en un renglón; Mercado Livre y Backup siguen en Más */
+  #ml-chip,#bk-chip{display:none!important;}
+  .apphead{flex-wrap:nowrap!important;}
 }
 </style>
 <div style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#f2c94c;color:#111;font:600 12px Inter,sans-serif;padding:6px 10px;border-radius:8px;pointer-events:none">Vista previa del diseño nuevo — no usar para trabajar</div>
