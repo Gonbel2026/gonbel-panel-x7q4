@@ -2120,7 +2120,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
   <a class="sb-item" data-page="whatsapp" onclick="showPage('whatsapp',this)"><span class="si">💬</span> WhatsApp <span class="badge wa" id="badge-wa" style="display:none">0</span></a>
   <a class="sb-item" data-page="catven" onclick="showPage('catven',this)" title="Catálogo: fotos y precios por modelo, listos para copiar a WhatsApp"><span class="si">📚</span> Catálogo</a>
   <a class="sb-item" data-page="financiero" onclick="abrirFinanzas('pedidos',this)"><span class="si">💰</span> Finanzas</a>
-  <a class="sb-item" id="nav-metas" data-page="metas" onclick="showPage('metas',this)" style="display:none" title="Tus metas, pendientes y problemas (solo vos)"><span class="si">🎯</span> Metas</a>
+  <a class="sb-item" id="nav-metas" data-page="metas" onclick="showPage('metas',this)" style="display:none" title="Metas, pendientes y problemas (Lucas y Beatriz)"><span class="si">🎯</span> Metas</a>
   <a class="sb-item nav-grupo-btn" data-grupo="ops" onclick="navMenu('ops',this,event)"><span class="si">📦</span> <span class="nl">Operaciones ▾</span><span class="ns">Operac.</span></a>
   <a class="sb-item" data-page="mapa" onclick="showPage('mapa',this)"><span class="si">🌎</span> Mapa</a>
   <a class="sb-item nav-grupo-btn" data-grupo="mas" onclick="navMenu('mas',this,event)"><span class="si">⚙️</span> Más <span class="nl">▾</span></a>
@@ -2155,7 +2155,7 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
 <main class="main">
 
 
-  <!-- PAGE: METAS (solo Lucas · tablas foco_* en Supabase · 20/12/2026) -->
+  <!-- PAGE: METAS (Lucas y Beatriz · tablas foco_* en Supabase · 20/12/2026) -->
   <div class="page" id="page-metas">
     <div class="fo">
       <div class="fo-tabs" role="tablist" aria-label="Metas">
@@ -24984,7 +24984,7 @@ body, body *:not([class^="cx-"]):not(code):not(pre){font-family:'Inter',system-u
   .apphead{flex-wrap:nowrap!important;}
 }
 </style>
-<!-- ══════ METAS (solo Lucas) · 20/12/2026 · todo lo de esta sección vive en este bloque ══════ -->
+<!-- ══════ METAS (Lucas y Beatriz) · 20/12/2026 · todo lo de esta sección vive en este bloque ══════ -->
 <style>
 #page-metas .fo{max-width:1180px;width:100%;margin:0 auto;display:grid;gap:18px}
 .fo [hidden]{display:none!important}
@@ -25091,7 +25091,7 @@ const QUIENES=['Lucas','Joaquín','Claude'];
 const ini=q=>q==='Claude'?'C':(q||'?')[0];
 const av=q=>'<span class="fo-av '+(q==='Claude'?'C':'')+'" title="'+esc(q)+'">'+esc(ini(q))+'</span>';
 let metas=[],pend=[],prob=[],dias={},extra=false,listo=false,vista='hoy',abiertoR=new Set(),addPaso=null,cargando=false;
-const esLucas=()=>typeof currentUser!=='undefined'&&!!currentUser&&currentUser.role==='admin';
+const esLucas=()=>typeof currentUser!=='undefined'&&!!currentUser&&(currentUser.role==='admin'||currentUser.role==='finanzas'); // Lucas y Beatriz
 const hace=iso=>{if(!iso)return'';const d=Math.floor((Date.now()-new Date(iso).getTime())/864e5);return d<=0?'hoy':d===1?'ayer':'hace '+d+' días'};
 const estP=r=>r.d.estado||'abierto';
 
