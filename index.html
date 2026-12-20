@@ -1558,6 +1558,7 @@ body:has(.modal-overlay.open) #cr-fab,
 body:has(#inv-modal) #cr-fab,
 body:has(#dr-panel.on) #cr-fab{display:none;}
 body.role-operador #cr-fab{display:none !important;}
+body.role-operador .ah-nav [data-page="control"],body.role-operador #page-control .cc2-kpis{display:none !important;}
 
 /* ── Celular en vertical ── */
 @media(max-width:640px){
@@ -4146,6 +4147,10 @@ function applyAuth(){
   if(rol === 'operador'){
     // Joaquin no ve nada del dinero de la empresa
     document.querySelectorAll('[data-page="financiero"]').forEach(el=>el.style.display='none');
+    // Joaquin tampoco ve el Centro de Control (caja, por cobrar, vendido): entra directo al Tablero (pedido por Lucas 20/12/2026)
+    document.querySelectorAll('[data-page="control"]').forEach(el=>el.style.display='none');
+    const pc = document.getElementById('page-control');
+    if(pc && pc.classList.contains('active')){ try { showPage('kanban', document.querySelector('.ah-nav [data-page="kanban"]')); } catch(e){} }
     const fab = document.getElementById('cr-fab');
     if(fab) fab.style.display = 'none';
     // La facturacion del tablero es solo de Lucas y Beatriz
@@ -9968,7 +9973,7 @@ function renderCard(o, colorClass){
     <div class="card-head">
       <div>
         <div class="card-idrow">
-          <span class="card-num">#${numPedido}</span>
+          <span class="card-num">#${String(numPedido).replace(/^#+/,'')}</span>
           ${clienteId ? `<span class="card-clid">${clienteId}</span>` : ''}
           ${vendChip(o)}
         </div>
@@ -11812,6 +11817,7 @@ function showPage(id, el){
     setTimeout(()=>{ const u = document.getElementById('cc-urgente'); if(u) u.scrollIntoView({behavior:'smooth', block:'start'}); }, 150);
   }
   if((id==='mapasistema'||id==='conexiones'||id==='config') && currentUser && currentUser.role!=='admin' && currentUser.role!=='finanzas'){ showToast('Esa secci\u00f3n es solo del administrador','error'); return; }
+  if(currentUser && currentUser.role==='operador' && (id==='control' || id==='financiero' || id==='gonbelfin' || id.indexOf('fin')===0)){ id = 'kanban'; el = document.querySelector('.ah-nav [data-page="kanban"]'); }
   if(id==='catalogo') setTimeout(()=>{ try{ cargarCatalogo(); }catch(e){} }, 50);
   if(id==='catven') cvCargar();
   if(id==='mapa') setTimeout(()=>{ try{ pintarMapa(); }catch(e){} }, 60);
@@ -24781,5 +24787,141 @@ loadDivisas();
 </div>
 <!-- Fuera del nav a proposito: el backdrop-filter de la barra rompe position:fixed -->
 
+<style id="diseno-2027">
+/* ══ DISEÑO 2027 — capa visual (pedido por Lucas 20/12/2026) ══
+   Objetivo: menos ruido, superficies planas, un solo radio, colores solo para estado.
+   Va al final del documento para ganarle a los parches anteriores. */
+:root{
+  /* Se mantiene el azul de fondo original del panel (pedido por Lucas 20/12) */
+  --bg:#0d1a2d;--bg2:#152a45;--bg3:#1d3757;--bg4:#254468;--bg5:#2e527d;
+  --t1:#f5f9ff;--t2:#b4c8e2;--t3:#8399b8;--t4:#63799a;
+  --brd:rgba(255,255,255,.10);--brda:rgba(255,255,255,.22);
+  --blue:#3b8eff;--cyan:#3b8eff;--green:#22c47a;--amber:#f0a32a;--red:#ff5a74;--purple:#a78bfa;
+}
+body{background:linear-gradient(180deg,#16304f 0%,#102542 40%,#0d1a2d 100%)!important;background-attachment:fixed!important;}
+body::before,body::after,.apphead::after{display:none!important;}
+
+/* Cabecera: de ~230px a una franja de 56px */
+.apphead{padding:8px 24px!important;gap:16px!important;background:transparent!important;border-bottom:1px solid var(--brd)!important;min-height:0!important;}
+.ah-brand{gap:10px!important;}
+.ah-brand img{width:34px!important;height:34px!important;border-radius:8px!important;box-shadow:none!important;}
+.ah-name{font-size:16px!important;letter-spacing:0!important;font-weight:700!important;}
+.ah-tag,.ah-div{display:none!important;}
+.divisas-bar{padding:4px 12px!important;gap:12px!important;background:none!important;border:1px solid var(--brd)!important;border-radius:8px!important;box-shadow:none!important;}
+.divisa-item{flex-direction:row!important;align-items:baseline!important;gap:6px!important;}
+.divisa-lbl{font-size:10.5px!important;letter-spacing:0!important;text-transform:none!important;color:var(--t3)!important;font-weight:500!important;}
+.divisa-val{font-size:13.5px!important;font-weight:600!important;color:var(--t1)!important;font-family:'Inter',sans-serif!important;}
+#div-bcp-usd{color:var(--t1)!important;}
+.divisa-sep{height:16px!important;background:var(--brd)!important;}
+.ah-right{gap:8px!important;}
+.ah-sync{padding:4px 9px!important;background:none!important;border:1px solid var(--brd)!important;border-radius:8px!important;font-size:11px!important;}
+.ah-user{padding:3px 10px 3px 4px!important;background:none!important;border:1px solid var(--brd)!important;border-radius:8px!important;gap:8px!important;}
+.ah-av{width:26px!important;height:26px!important;font-size:11px!important;background:var(--bg4)!important;}
+.ah-u2{display:none!important;}
+
+/* Menú */
+.ah-nav{background:rgba(13,26,45,.55)!important;backdrop-filter:blur(6px);box-shadow:none!important;border-bottom:1px solid var(--brd)!important;padding:0 24px!important;}
+.ah-nav .sb-item{padding:11px 13px!important;font-size:13.5px!important;font-weight:500!important;color:var(--t2)!important;}
+.ah-nav .sb-item.active{color:var(--t1)!important;border-bottom-color:var(--blue)!important;font-weight:600!important;}
+.ah-nav .sb-item .si{opacity:.75;}
+.ah-nav .badge{background:var(--bg4)!important;color:var(--t1)!important;}
+.ah-nav .badge.urg{background:var(--red)!important;color:#fff!important;}
+
+/* Superficies: planas, borde fino, un solo radio */
+.card,.stat,.chart-card,.cc2-k,.cc-panel,.cfg-sec,.cfg-card,.per-card,.as-tile,.cc-noti-chip,.md-wrap,.md-col,.k-col-head{
+  background:var(--bg2)!important;border:1px solid var(--brd)!important;border-radius:12px!important;box-shadow:none!important;}
+.card:hover,.cc2-k:hover,.as-tile:hover{transform:none!important;box-shadow:none!important;border-color:var(--brda)!important;}
+.as-tile.on,.cc-noti-chip.on{border-color:var(--blue)!important;background:var(--bg3)!important;}
+.page{padding:20px 24px 40px!important;}
+
+/* Botones */
+.btn{border-radius:8px!important;font-weight:600!important;}
+.btn-primary{background:var(--blue)!important;border:1px solid var(--blue)!important;color:#fff!important;box-shadow:none!important;}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-ghost{background:none!important;border:1px solid var(--brd)!important;color:var(--t2)!important;}
+.btn-ghost:hover{border-color:var(--brda)!important;color:var(--t1)!important;}
+
+/* Control: indicadores sobrios */
+.cc2-k .l{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;}
+.cc2-k .v{font-family:'Inter',sans-serif!important;font-weight:700!important;font-size:22px!important;font-variant-numeric:tabular-nums;}
+.cc3-sec{border-bottom:0!important;margin:22px 0 8px!important;}
+.cc3-sec b{font-size:15px!important;}
+/* Control: se ocultan bloques que repiten Logística y el Tablero */
+#foz-box,#ext-box,#mlc-box,#transito-box{display:none!important;}
+.cc2-kpis .cc2-k[title="Ver en el mapa"]{display:none!important;}
+.cc2-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+/* Control: paneles más bajos, sin íconos de color, números en un solo color */
+.cc-panel{margin-bottom:8px!important;}
+.cc-panel-h{padding:13px 16px!important;gap:12px!important;}
+.cc-panel-ic{display:none!important;}
+.cc-panel-tt b{font-family:'Inter',sans-serif!important;font-size:14.5px!important;font-weight:600!important;}
+.cc-panel-tt span{font-size:12.5px!important;}
+.cc-panel-n{font-family:'Inter',sans-serif!important;font-size:18px!important;font-weight:700!important;color:var(--t1)!important;}
+.cc-panel-act{padding:0 16px 12px!important;}
+
+/* Tablero: tarjeta limpia */
+.card{padding:12px 14px!important;}
+.card::before{display:none!important;}
+.k-body .card-badge{display:none!important;}
+.card-head{padding-right:12px!important;margin-bottom:6px!important;}
+.card-idrow{flex-wrap:wrap;row-gap:4px;}
+.card-idrow span{white-space:nowrap;}
+.card-num{font-family:'Inter',sans-serif!important;font-size:13px!important;font-weight:600!important;color:var(--t3)!important;}
+.card-client{font-size:15px!important;font-weight:600!important;}
+.card-vehicle{color:var(--t2)!important;}
+.card-footer{flex-wrap:wrap;gap:4px 10px;justify-content:flex-start!important;}
+.card-price{font-family:'Inter',sans-serif!important;font-size:14px!important;white-space:nowrap;margin-right:auto;}
+.card-date{white-space:nowrap;}
+.k-col-head{padding:10px 12px!important;}
+.k-col-name{font-size:14px!important;font-weight:600!important;}
+.k-col-emoji{display:none!important;}
+
+/* Etiquetas y avisos: menos chillones */
+.card-aviso.amarillo,.av-item.amarillo{background:rgba(232,163,61,.10)!important;border-color:rgba(232,163,61,.30)!important;color:var(--amber)!important;}
+.card-aviso.rojo,.av-item.rojo{background:rgba(242,92,110,.10)!important;border-color:rgba(242,92,110,.30)!important;color:var(--red)!important;}
+.tag{border-radius:6px!important;}
+
+/* Celular / iPad */
+@media(max-width:1000px){
+  .apphead{padding:8px 14px!important;}
+  .page{padding:14px 14px 90px!important;}
+  .cc2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+
+/* ---- ajustes tras ver la vista previa (20/12) ---- */
+/* Una sola letra en todo el panel (antes mezclaba Space Grotesk e Inter) */
+body, body *:not([class^="cx-"]):not(code):not(pre){font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;}
+/* KPIs de Control: la meta ocupa 2 columnas, así que son 6 */
+.cc2-kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+/* Buscador más angosto para que entren los botones */
+.gb-in{width:200px!important;}
+.gb-in:focus{width:300px!important;}
+.ah-acciones button[onclick="loadAll()"] .acc-txt{display:none!important;}
+/* Pendientes por plataforma: sin robot, fichas parejas */
+.as-bot{display:none!important;}
+.as-tiles{grid-template-columns:repeat(7,minmax(0,1fr))!important;}
+/* Contadores redondos y discretos */
+.badge{border-radius:999px!important;padding:1px 8px!important;font-size:11px!important;line-height:18px!important;}
+@media (max-width:1000px){
+  .cc2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .as-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  .gb-in{width:160px!important;}
+}
+
+/* Finanzas: números grandes en blanco; el color queda solo en un punto o en lo que está mal */
+[id^="page-fin"] [style*="font-size:19px"],[id^="page-fin"] [style*="font-size:2"],[id^="page-fin"] [style*="font-size:3"],
+[id^="page-fin"] .stat-val,[id^="page-fin"] .dash-pill-n{color:var(--t1)!important;}
+[id^="page-fin"] [style*="text-transform:uppercase"]{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;}
+#fp-kpis .card,#page-financiero .card{background:var(--bg2)!important;}
+/* Lo negativo sí se marca: caja en rojo cuando es negativa la marca el propio panel */
+/* Menú: que entre "+ Nuevo" sin cortarse */
+.ah-acciones .btn-primary .acc-txt{display:none!important;}
+.ah-nav .sb-item{padding:11px 11px!important;}
+@media (max-width:1000px){
+  /* iPad: cabecera en un renglón (se ocultan los chips de Mercado Livre y Backup) */
+  #ml-chip,#bk-chip{display:none!important;}
+  .apphead{flex-wrap:nowrap!important;}
+}
+</style>
 </body>
 </html>
