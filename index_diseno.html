@@ -24883,6 +24883,26 @@ body::before,body::after,.apphead::after{display:none!important;}
   .cc2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
 }
 </style>
+
+/* ---- ajustes tras ver la vista previa (20/12) ---- */
+/* Una sola letra en todo el panel (antes mezclaba Space Grotesk e Inter) */
+body, body *:not([class^="cx-"]):not(code):not(pre){font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;}
+/* KPIs de Control: la meta ocupa 2 columnas, así que son 6 */
+.cc2-kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+/* Buscador más angosto para que entren los botones */
+.gb-in{width:230px!important;}
+.gb-in:focus{width:300px!important;}
+.ah-acciones button[onclick="loadAll()"] .acc-txt{display:none!important;}
+/* Pendientes por plataforma: sin robot, fichas parejas */
+.as-bot{display:none!important;}
+.as-tiles{grid-template-columns:repeat(7,minmax(0,1fr))!important;}
+/* Contadores redondos y discretos */
+.badge{border-radius:999px!important;padding:1px 8px!important;font-size:11px!important;line-height:18px!important;}
+@media (max-width:1000px){
+  .cc2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .as-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  .gb-in{width:160px!important;}
+}
 <div style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#f2c94c;color:#111;font:600 12px Inter,sans-serif;padding:6px 10px;border-radius:8px;pointer-events:none">Vista previa del diseño nuevo — no usar para trabajar</div>
 </body>
 </html>
