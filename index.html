@@ -2528,7 +2528,7 @@ body.role-operador #page-kanban #stats-row, body.role-ventas #page-kanban #stats
               <input type="text" id="tarea-txt" placeholder="Ej: Llamar a Francis por el faro del BMW..." onkeydown="if(event.key==='Enter')tareaAgregar()">
               <input type="datetime-local" id="tarea-fecha" title="Cuándo avisarte (opcional)">
               <select id="tarea-para" title="Para quién es la tarea" style="height:38px;background:var(--bg);color:var(--t1);border:1px solid var(--brda);border-radius:9px;padding:0 8px;">
-                <option value="">Para: todos</option><option value="Lucas">Lucas</option><option value="Joaquín">Joaquín</option><option value="Alexis">Alexis</option>
+                <option value="">Para: todos</option><option value="Lucas">Lucas</option><option value="Joaquín">Joaquín</option>
               </select>
               <button type="button" class="btn btn-primary" onclick="tareaAgregar()" style="height:38px;">+ Agregar</button>
             </div>
@@ -3680,7 +3680,7 @@ body.role-operador #page-kanban #stats-row, body.role-ventas #page-kanban #stats
             <option value="">Elegí quién vende…</option>
             <option value="Lucas">Lucas</option>
             <option value="Joaquín">Joaquín</option>
-            <option value="Alexis">Alexis</option>
+            <option value="Alexis" hidden>Alexis</option><!-- 20/12: Alexis ya no está; oculto para pedidos nuevos, sigue para mostrar sus pedidos viejos -->
           </select>
         </div>
         <div class="field"><label>Nombre / Empresa</label><input id="f-cliente-nombre" placeholder="Nombre completo o empresa"></div>
@@ -4013,8 +4013,7 @@ document.getElementById('login-logo').src = LOGO;
 const CUENTAS = [
   {email:'gonbel-imp@hotmail.com', name:'Lucas Gonz\u00e1lez',   role:'admin',    initials:'LG'},
   {email:'beatriz@gonbel.local',   name:'Beatriz',              role:'finanzas', initials:'BC'},
-  {email:'joaquin@gonbel.local',   name:'Joaqu\u00edn Gonz\u00e1lez', role:'operador', initials:'JG'},
-  {email:'alexis@gonbel.local',    name:'Alexis',               role:'ventas',   initials:'AL'}
+  {email:'joaquin@gonbel.local',   name:'Joaqu\u00edn Gonz\u00e1lez', role:'operador', initials:'JG'}
 ];
 let currentUser = null;
 let SESION = null;
@@ -9088,7 +9087,7 @@ function saldoPedido(o){
 const CF_GRUPOS = [
   {id:'debe',     n:'💰 Con saldo',  e:null, soloDeuda:true},
   {id:'todos',    n:'Todos',        e:null},
-  {id:'presu',    n:'Presupuestos', e:['entrante','busqueda-joaco','busqueda-lucas','busqueda-alexis','presupuesto-prep','presupuesto-enviado']},
+  {id:'presu',    n:'Presupuestos', e:['entrante','busqueda-joaco','busqueda-lucas','presupuesto-prep','presupuesto-enviado']},
   {id:'aprobado', n:'Aprobados',    e:['aprobado']},
   {id:'camino',   n:'En camino',    e:['comprado','listo-envio']},
   {id:'entregado',n:'Entregados',   e:['entregado']},
@@ -9866,7 +9865,6 @@ const ESTADO_BADGE = {
   entrante: {t:'ENTRANTE', c:'var(--blue)', bg:'rgba(59,142,255,.15)'},
   'busqueda-joaco': {t:'EN BÚSQUEDA', c:'var(--amber)', bg:'rgba(245,166,35,.15)'},
   'busqueda-lucas': {t:'EN BÚSQUEDA', c:'var(--amber)', bg:'rgba(245,166,35,.15)'},
-  'busqueda-alexis': {t:'EN BÚSQUEDA', c:'var(--amber)', bg:'rgba(245,166,35,.15)'},
   'presupuesto-prep': {t:'PRESUPUESTO', c:'var(--purple)', bg:'rgba(167,139,250,.15)'},
   'presupuesto-enviado': {t:'ENVIADO', c:'var(--purple)', bg:'rgba(167,139,250,.15)'},
   aprobado: {t:'APROBADO', c:'var(--green)', bg:'rgba(34,217,122,.15)'},
@@ -9996,7 +9994,7 @@ function renderCard(o, colorClass){
 }
 
 // Etapas donde el cliente está esperando que le respondamos: acá el reloj corre en contra.
-const ESTADOS_ESPERANDO = ['entrante','busqueda-joaco','busqueda-lucas','busqueda-alexis','presupuesto-prep'];
+const ESTADOS_ESPERANDO = ['entrante','busqueda-joaco','busqueda-lucas','presupuesto-prep'];
 // Devuelve el tiempo que lleva esperando un pedido, con color según qué tan grave es.
 function horasEsperando(o){
   if(!ESTADOS_ESPERANDO.includes(o.estado)) return null;
@@ -10785,7 +10783,7 @@ async function saveOrder(opts){
   const titulo = document.getElementById('modal-title').value.trim();
   if(!titulo){ showToast('Ingresá un título para el pedido','error'); return; }
   const fvSel = document.getElementById('f-vendedor');
-  if(fvSel && !fvSel.value){ showToast('Elegí el vendedor del pedido (Lucas, Joaquín o Alexis)','error'); setMTab('cliente'); fvSel.focus(); return; }
+  if(fvSel && !fvSel.value){ showToast('Elegí el vendedor del pedido (Lucas o Joaquín)','error'); setMTab('cliente'); fvSel.focus(); return; }
   const estado = document.getElementById('modal-estado').value;
   const num = isNewOrder 
     ? nextNumC()
