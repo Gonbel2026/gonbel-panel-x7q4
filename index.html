@@ -22964,7 +22964,8 @@ function wcarResumen(){
   var tt = wcarTotal();
   return '🛒 *Su selección — Gonbel Imports*\n'
     + WCAR.items.map(function(it){ var p = wcarProd(it); return p ? '• '+p.nombre+(it.cant>1?' x'+it.cant:'')+' — '+(p.precio_gs?'Gs '+fmtNum(p.precio_gs*it.cant):'a consultar') : ''; }).filter(Boolean).join('\n')
-    + '\n\n*TOTAL: Gs ' + fmtNum(tt.t) + '*' + (tt.sin ? ' (+ ítems a consultar)' : '');
+    + '\n\n🚚 Entrega en 15 a 18 días'
+    + '\n*TOTAL: Gs ' + fmtNum(tt.t) + '*' + (tt.sin ? ' (+ ítems a consultar)' : '');
 }
 function wcarCopiar(){
   var txt = WCAR.items.map(function(it){ var p = wcarProd(it); return p ? wcarTextoProd(p, it.cant) : ''; }).filter(Boolean).join('\n\n') + '\n\n' + wcarResumen();
