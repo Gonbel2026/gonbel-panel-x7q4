@@ -17556,7 +17556,7 @@ function cvPintar(){
     const dias = cvDias(p.precio_fecha);
     let fh;
     if(!fs.length) fh = '<div class="cv-sinfoto">Sin fotos<br><small>Subilas con ✏️ Editar</small></div>';
-    else fh = '<div class="cv-foto1" onclick="cvVer('+p.id+',0)" title="Ver todas las fotos"><img loading="lazy" decoding="async" src="'+cvA(cvMini(cvMiniDe(fs)))+'" onerror="cvImgErr(this)">'+(fs.length>1?'<span class="cv-mas">+'+(fs.length-1)+' foto'+(fs.length>2?'s':'')+'</span>':'')+'</div>';
+    else fh = '<div class="cv-foto1" onclick="cvVer('+p.id+',0)" title="Ver todas las fotos"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+cvA(cvMini(cvMiniDe(fs)))+'" onerror="cvImgErr(this)">'+(fs.length>1?'<span class="cv-mas">+'+(fs.length-1)+' foto'+(fs.length>2?'s':'')+'</span>':'')+'</div>';
     c += '<div class="cv-card'+(p.activo?'':' off')+'">'
       + '<label class="cv-chk"><input type="checkbox" '+(cvSelOk(p.id)?'checked':'')+' onchange="cvToggle('+p.id+',this.checked)"></label>'
       + fh
@@ -17815,7 +17815,7 @@ async function cvCompartir(pid){
 function cvVer(pid, i){
   const p = CV.productos.find(x=>x.id===pid), fs = cvFotosDe(pid);
   if(!fs.length) return;
-  invModal(cvH(p.nombre), '<div class="cv-vis">'+fs.map(f=>'<img src="'+cvA(f.url)+'">').join('')+'</div>', null);
+  invModal(cvH(p.nombre), '<div class="cv-vis">'+fs.map(f=>'<img referrerpolicy="no-referrer" src="'+cvA(f.url)+'">').join('')+'</div>', null);
 }
 
 // ── Marca / modelo ──
@@ -22860,6 +22860,23 @@ function wcarModeloTxt(mid){
   var mk = (WA_CAT2.marcas||[]).find(function(x){return x.id===m.marca_id;});
   return (mk?mk.nombre+' ':'') + m.nombre + (m.detalle?' ('+m.detalle+')':'');
 }
+
+// 21/12/2026: abre el carrito en la carrocería del cliente (por chasis escrito o por modelo + año)
+var WCAR_RANGOS = [['E70','X5',2007,2013],['F15','X5',2014,2018],['E71','X6',2008,2014],['F16','X6',2015,2019],['F25','X3',2011,2017],['F26','X4',2014,2018],['F30','SERIE 3',2012,2019],['F10','SERIE 5',2010,2016]];
+function wcarAdivinarModelo(v, h){
+  try {
+    var txt = ' ' + [v.marca, v.modelo, v.anio, v.chasis, v.version, h && h.vehiculo, h && h.ia_datos ? JSON.stringify(h.ia_datos) : ''].filter(Boolean).join(' ').toUpperCase() + ' ';
+    var ms = WA_CAT2.modelos || [];
+    var porCodigo = ms.find(function(m){ return new RegExp('[^A-Z0-9]' + String(m.nombre).toUpperCase() + '[^0-9]').test(txt); });
+    if(porCodigo) return porCodigo;
+    if(txt.indexOf('BMW')<0 && !/\b(X[3-6]|SERIE ?[35]|3[1-4]\d[ID]|5[2-5]\d[ID])\b/.test(txt)) return null;
+    var anio = parseInt(v.anio) || parseInt((txt.match(/\b(19|20)\d{2}\b/)||[])[0]) || 0;
+    var t2 = txt.replace(/SERIES/g,'SERIE').replace(/SERIE(\d)/g,'SERIE $1').replace(/\b3[1-4]\d[ID]\b/g,' SERIE 3 ').replace(/\b5[2-5]\d[ID]\b/g,' SERIE 5 ');
+    var cand = WCAR_RANGOS.filter(function(r){ return new RegExp('\\b'+r[1].replace(' ','\\s?')+'\\b').test(t2) && (!anio || (anio>=r[2] && anio<=r[3])); });
+    if(cand.length!==1) return null;
+    return ms.find(function(m){ return String(m.nombre).toUpperCase()===cand[0][0]; }) || null;
+  } catch(e){ return null; }
+}
 async function waCarritoAbrir(hiloId){
   await waCat2Cargar();
   var h = waHilos.find(function(x){return x.id===hiloId;}); if(!h) return;
@@ -22870,6 +22887,7 @@ async function waCarritoAbrir(hiloId){
     var mm = WA_CAT2.modelos.find(function(m){ var c = waNorm(m.nombre).replace(/\s+/g,''), d = waNorm(m.detalle).replace(/\s+/g,''); return c===mod || (d && d===mod); });
     if(mm) WCAR.mod = String(mm.id);
   }
+  if(!WCAR.mod){ var mg = wcarAdivinarModelo(v, h); if(mg) WCAR.mod = String(mg.id); }
   var ov = document.getElementById('wcar-ov');
   if(!ov){ ov = document.createElement('div'); ov.id = 'wcar-ov'; ov.className = 'wcar-ov'; ov.onclick = function(e){ if(e.target===ov) waCarritoCerrar(); }; document.body.appendChild(ov); }
   var veh = [v.marca, v.modelo, v.anio].filter(Boolean).join(' ');
@@ -22899,7 +22917,7 @@ function wcarPintarLista(){
   var card = function(p){
     var f = wcarFoto(p.id), en = WCAR.items.some(function(x){return x.id===p.id;});
     return '<div class="wcar-p'+(sugIds[p.id]?' sug':'')+(en?' en':'')+'" onclick="wcarToggle('+p.id+')" title="'+(en?'Quitar del carrito':'Agregar al carrito')+'">'
-      + (f ? '<img src="'+esc(f)+'" alt="" loading="lazy" decoding="async" onerror="cvImgErr(this)">' : '<div class="sf">Sin foto</div>')
+      + (f ? '<img src="'+esc(f)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="cvImgErr(this)">' : '<div class="sf">Sin foto</div>')
       + '<div class="tx"><b>'+(en?'✔ ':'')+esc(p.nombre)+'</b>'+esc(wcarModeloTxt(p.modelo_id))+'<br>'+(p.precio_gs?'<span style="color:#86efac;font-weight:700;">Gs '+fmtNum(p.precio_gs)+'</span>':'<span style="color:#ffc27a;">Sin precio</span>')+(p.plazo?' · '+esc(p.plazo):'')+'</div></div>';
   };
   cont.innerHTML = (sug.length ? '<div class="wcar-sec">SUGERIDOS PARA LO QUE PIDIÓ</div>'+sug.map(card).join('')+(resto.length?'<div class="wcar-sec">OTROS PRODUCTOS</div>':'') : '')
@@ -22919,7 +22937,7 @@ function wcarPintarCarrito(){
   var cont = document.getElementById('wcar-items'), pie = document.getElementById('wcar-pie'); if(!cont) return;
   cont.innerHTML = WCAR.items.length ? WCAR.items.map(function(it){
     var p = wcarProd(it); if(!p) return ''; var f = wcarFoto(p.id);
-    return '<div class="wcar-it">' + (f ? '<img src="'+esc(f)+'" alt="" onerror="cvImgErr(this)">' : '<div class="sf"></div>')
+    return '<div class="wcar-it">' + (f ? '<img src="'+esc(f)+'" alt="" referrerpolicy="no-referrer" onerror="cvImgErr(this)">' : '<div class="sf"></div>')
       + '<div style="flex:1;min-width:0;"><b>'+esc(p.nombre)+'</b><div style="font-size:11px;color:var(--t3);">'+esc(wcarModeloTxt(p.modelo_id))+(p.plazo?' · '+esc(p.plazo):'')+'</div>'
       + (p.descripcion ? '<div style="font-size:11.5px;margin-top:2px;white-space:pre-wrap;">'+esc(p.descripcion)+'</div>' : '')
       + '<div style="margin-top:4px;display:flex;gap:8px;align-items:center;">Cant. <input type="number" min="1" value="'+it.cant+'" onchange="wcarCant('+p.id+',this.value)"> '
