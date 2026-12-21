@@ -17514,9 +17514,9 @@ function cvPickMarca(id){
   cvGuardarSel(); cvPintar();
 }
 function cvPickModelo(id){ CV.modelo = id; cvGuardarSel(); cvPintar(); }
-function cvMini(u){ u=u||''; if(/aliexpress-media\.com\/kf\/[^?]+$/.test(u) && !/_\d+x\d+/.test(u)) return u+'_350x350.jpg'; if(u.indexOf('/catalogo-img/bmw/')>=0 && u.indexOf('/th/')<0) return u.replace('/catalogo-img/bmw/','/catalogo-img/bmw/th/'); return u; }
+function cvMini(u){ u=u||''; if(/aliexpress-media\.com\/kf\/[^?]+$/.test(u) && !/_\d+x\d+/.test(u)) return u+'_350x350.jpg'; if(u.indexOf('/catalogo-img/bmw/')>=0 && u.indexOf('/th/')<0) return u.replace('/catalogo-img/bmw/','/catalogo-img/bmw/th/'); if(u.indexOf('/wa-media/catalogo/')>=0 && u.indexOf('/th/')<0) return u.replace('/wa-media/catalogo/','/wa-media/catalogo/th/'); return u; }
 function cvMiniDe(fs){ return (fs&&fs.length) ? fs[0].url : ''; }
-function cvImgErr(el){ el.onerror=null; el.src = el.src.replace(/_350x350\.jpg$/,'').replace('/catalogo-img/bmw/th/','/catalogo-img/bmw/'); }
+function cvImgErr(el){ el.onerror=null; el.src = el.src.replace(/_350x350\.jpg$/,'').replace('/catalogo-img/bmw/th/','/catalogo-img/bmw/').replace('/wa-media/catalogo/th/','/wa-media/catalogo/'); }
 function cvFotosDe(pid){ return CV.fotos.filter(f=>f.producto_id===pid); }
 function cvProdsDe(mid){ return CV.productos.filter(p=>p.modelo_id===mid); }
 function cvSelOk(pid){ return CV.sel[pid] === true; } // por defecto nada marcado (21/12/2026)
