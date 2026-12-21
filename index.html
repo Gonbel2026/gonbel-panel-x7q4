@@ -12801,7 +12801,7 @@ const MS_FASES = [
       'Sin eso habr\u00eda que validar precio en cada venta'
     ]},
     {i:'\uD83D\uDCDA', n:'Cat\u00E1logo comercial', e:'parcial', p:60, d:[
-      'NUEVO 18/12/2026: pesta\u00F1a Cat\u00E1logo (entre WhatsApp y Finanzas). Marca \u2192 modelo/carrocer\u00EDa \u2192 productos con fotos, precio de venta, plazo y compatibilidad (confirmada / sin confirmar). Arranc\u00F3 con BMW: F30, F15, F16, F25, F26 y E71',
+      'NUEVO 18/12/2026: pesta\u00F1a Cat\u00E1logo (entre WhatsApp y Finanzas). Marca \u2192 modelo/carrocer\u00EDa \u2192 productos con fotos, precio de venta, plazo y compatibilidad (solo se muestra si est\u00E1 confirmada; 21/12/2026 se sac\u00F3 el aviso de sin confirmar). BMW: F30, F15, F16, F25, F26, F10, E70 y E71. 21/12/2026: 23 accesorios BMW cargados con precio; pantalla 10.25 eliminada; pantalla 12.3, cluster y volante personalizado M en todas las carrocer\u00EDas',
       'Se pueden agregar marcas, modelos y productos desde la propia pantalla (pantalla CarPlay 12.3\u201D y 10.25\u201D, cluster digital, volante M fibra de carbono, volante + cluster, etc.)',
       'Copiar para WhatsApp: lista con precios, fotos de un producto juntas en una sola imagen (+ texto) y bot\u00F3n de compartir con las fotos sueltas (celular)',
       'Tablas catalogo_marcas, catalogo_modelos, catalogo_productos, catalogo_fotos, catalogo_tipos; fotos en el bucket gonbel-assets/catalogo. No guarda costos: el precio de venta se carga a mano y avisa si tiene m\u00E1s de 30 d\u00EDas',
@@ -17559,7 +17559,7 @@ function cvPintar(){
       + '<div class="cv-nom">'+cvH(p.nombre)+'</div>'
       + (p.descripcion ? '<div class="cv-desc">'+cvH(p.descripcion)+'</div>' : '')
       + '<div class="cv-prec">'+(p.precio_gs ? cvGs(p.precio_gs) : '<span class="cv-nop">Sin precio</span>')+(p.plazo?' <small>· '+cvH(p.plazo)+'</small>':'')+'</div>'
-      + '<div class="cv-met">'+(p.compat==='confirmada' ? '<span class="cv-ok">✅ Compatibilidad confirmada</span>' : '<span class="cv-dud">⚠️ Compatibilidad sin confirmar</span>')
+      + '<div class="cv-met">'+(p.compat==='confirmada' ? '<span class="cv-ok">✅ Compatibilidad confirmada</span>' : '')
         + (p.precio_gs && dias!==null && dias>30 ? ' <span class="cv-vie">⏳ precio de hace '+dias+' días</span>' : '') + (!p.activo?' <span class="cv-vie">oculto</span>':'') + '</div>'
       + '<div class="cv-btns"><button type="button" class="btn btn-ghost" onclick="cvCopiarProducto('+p.id+')" title="Copia las fotos y el texto de este producto">📋 Copiar</button>'
       + '<button type="button" class="btn btn-ghost" onclick="cvCompartir('+p.id+')" title="Abre el menú de compartir con las fotos sueltas (ideal en el celular)">📤</button>'
