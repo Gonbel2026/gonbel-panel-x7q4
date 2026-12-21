@@ -22855,6 +22855,7 @@ function waFicha(h){
 // ══════ 18/12/2026: Carrito desde el Catálogo para un chat de WhatsApp ══════
 var WCAR = {hilo:null, items:[], q:'', mod:''};
 function wcarFoto(pid, original){ var fs = (WA_CAT2&&WA_CAT2.fotos||[]).filter(function(x){return x.producto_id===pid;}).sort(function(a,b){return (a.orden||0)-(b.orden||0);}); if(!fs.length) return ''; return original ? fs[0].url : cvMini(fs[0].url); }
+function wcarFotosTodas(pid){ return (WA_CAT2&&WA_CAT2.fotos||[]).filter(function(x){return x.producto_id===pid;}).sort(function(a,b){return (a.orden||0)-(b.orden||0);}).map(function(x){return x.url;}); }
 function wcarModeloTxt(mid){
   var m = (WA_CAT2.modelos||[]).find(function(x){return x.id===mid;}); if(!m) return '';
   var mk = (WA_CAT2.marcas||[]).find(function(x){return x.id===m.marca_id;});
@@ -22972,16 +22973,21 @@ function wcarCopiar(){
 async function wcarEnviar(){
   var hiloId = WCAR.hilo, h = waHilos.find(function(x){return x.id===hiloId;}); if(!h || !WCAR.items.length) return;
   var n = WCAR.items.length;
-  if(!confirm('¿Mandar al chat de '+(h.nombre||h.wa_id)+' los '+n+' producto'+(n===1?'':'s')+' (cada uno con su foto, descripción y precio) y al final el resumen con el total?\n\nTotal: Gs '+fmtNum(wcarTotal().t))) return;
+  if(!confirm('¿Mandar al chat de '+(h.nombre||h.wa_id)+' los '+n+' producto'+(n===1?'':'s')+' (cada uno con todas sus fotos, descripción y precio) y al final el resumen con el total?\n\nTotal: Gs '+fmtNum(wcarTotal().t))) return;
   var autor = currentUser ? currentUser.role : 'lucas', fallaron = 0;
   showToast('Enviando carrito…','info');
   for(var i=0;i<WCAR.items.length;i++){
     var it = WCAR.items[i], p = wcarProd(it); if(!p) continue;
-    var f = wcarFoto(p.id, true), texto = wcarTextoProd(p, it.cant);
+    var fotos = wcarFotosTodas(p.id), texto = wcarTextoProd(p, it.cant);
     try {
-      await sbFetch('/functions/v1/wa-enviar','POST', f
-        ? {hilo_id:hiloId, texto:texto, tipo:'imagen', media_url:f, media_mime:'image/jpeg', media_nombre:'producto.jpg', autor:autor}
-        : {hilo_id:hiloId, texto:texto, autor:autor});
+      if(!fotos.length) await sbFetch('/functions/v1/wa-enviar','POST',{hilo_id:hiloId, texto:texto, autor:autor});
+      // 21/12/2026: todas las fotos del producto, en orden; el texto va con la última (queda abajo de las fotos)
+      for(var k=0;k<fotos.length;k++){
+        var ult = k===fotos.length-1;
+        var body = {hilo_id:hiloId, texto: ult ? texto : '', tipo:'imagen', media_url:fotos[k], media_mime:'image/jpeg', media_nombre:'producto_'+(k+1)+'.jpg', autor:autor};
+        try { await sbFetch('/functions/v1/wa-enviar','POST',body); }
+        catch(e2){ if(ult) throw e2; body.texto = '📷'; await sbFetch('/functions/v1/wa-enviar','POST',body); }
+      }
     } catch(e){
       fallaron++;
       if(i===0){ showToast('No se pudo enviar (si el cliente no escribió en las últimas 24 h, Meta no lo permite). Usá "Copiar texto".','error'); return; }
