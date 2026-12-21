@@ -1870,7 +1870,7 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 .wa-msg.saliente{align-self:flex-end;background:#0b5b3f;color:#e8f5ee;border-bottom-right-radius:3px;}
 .wa-msg.ia{background:#1a3a5c;}
 .wa-msg-meta{font-size:9.5px;opacity:.55;margin-top:4px;text-align:right;}
-.wa-chat-input{display:flex;gap:9px;padding:13px 16px;border-top:1px solid var(--brd);background:rgba(255,255,255,.02);}
+.wa-chat-input{display:flex;gap:9px;padding:13px 16px;padding-bottom:calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--brd);background:rgba(255,255,255,.02);}
 .wa-chat-input input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:20px;padding:10px 16px;color:var(--t1);font-size:13.5px;outline:none;}
 .wa-empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px;flex-direction:column;gap:10px;}
 .wa-toggle-ia{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;cursor:pointer;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--brd);}
@@ -4528,16 +4528,25 @@ async function loadAll(){
 // Escritorio: mide dónde arranca la página de WhatsApp para que llene justo el alto de la ventana
 function waFijarAlto(){
   var p=document.getElementById('page-whatsapp');
-  if(!p||!p.classList.contains('active')||window.innerWidth<=760) return;
+  if(!p) return;
+  if(!p.classList.contains('active')||window.innerWidth<=760){ p.style.removeProperty('height'); return; }
   window.scrollTo(0,0); var m=document.querySelector('.main'); if(m) m.scrollTop=0;
   var t=Math.max(0,Math.round(p.getBoundingClientRect().top));
   document.documentElement.style.setProperty('--wa-top',t+'px');
+  // iPad/Safari (21/12): el alto se fija en píxeles con el alto visible real de la pantalla,
+  // así la barra de escribir nunca queda cortada abajo (le pasaba a Joaquín en el iPad).
+  var vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+  var alto=Math.max(380,Math.round(vh-t-10));
+  p.style.setProperty('height',alto+'px','important');
 }
 (function(){
   function init(){
     var p=document.getElementById('page-whatsapp'); if(!p) return;
     new MutationObserver(function(){ requestAnimationFrame(waFijarAlto); }).observe(p,{attributes:true,attributeFilter:['class']});
     window.addEventListener('resize',function(){ requestAnimationFrame(waFijarAlto); });
+    if(window.visualViewport) window.visualViewport.addEventListener('resize',function(){ requestAnimationFrame(waFijarAlto); });
+    window.addEventListener('orientationchange',function(){ setTimeout(waFijarAlto,300); });
+    try{ var hd=document.querySelector('.apphead'); if(hd&&window.ResizeObserver) new ResizeObserver(function(){ requestAnimationFrame(waFijarAlto); }).observe(hd); }catch(e){}
     waFijarAlto();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
@@ -23646,6 +23655,7 @@ async function waAbrir(hiloId){
   document.getElementById('wa-lista').classList.add('oculto-mobile');
   document.body.classList.add('wa-full-mobile');
 
+  try{ waFijarAlto(); }catch(e){}
   await waCargarMensajes(hiloId);
 }
 
