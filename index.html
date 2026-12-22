@@ -1925,13 +1925,14 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 .wa-fi-sug summary{text-transform:uppercase;letter-spacing:.3px}
 #page-whatsapp .wa-fi-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 26px}
 #page-whatsapp .wa-fi-grid>div{flex:0 1 auto;max-width:230px}
-#page-whatsapp .wa-fi-grid>div.wa-fi-ofr{flex:1 1 320px;max-width:none;min-width:260px;border-left:1px solid rgba(255,255,255,.1);padding-left:16px}
+#page-whatsapp .wa-fi-grid>div.wa-fi-ofr{flex:1 1 240px;max-width:none;min-width:200px;border-left:1px solid rgba(255,255,255,.1);padding-left:16px}
 .wa-fi-ofr b{color:#9fd0ff!important}
 .wa-fi-car{color:#9fe6b4!important}.wa-fi-car.duda{color:#ffc27a!important}
 .wa-fi-msg{margin-top:3px;font-size:11.5px;color:var(--t2);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wa-fi-ofr-btns{display:flex;gap:5px;margin-top:4px}
 .wa-fi-ofr-btns .btn{font-size:11.5px!important;padding:3px 9px!important;border-radius:7px}
 .wa-btn-enviar{background:#1B6FC8!important;color:#fff!important;font-weight:800!important;border:none!important}
+.wa-btn-enviar.sin-link{background:rgba(27,111,200,.35)!important;color:rgba(255,255,255,.75)!important}
 @media(max-width:700px){#page-whatsapp .wa-fi-grid>div{max-width:none}#page-whatsapp .wa-fi-grid>div.wa-fi-ofr{border-left:0;padding-left:0;flex-basis:100%}}
 /* Carrito desde el Catálogo (18/12) */
 .wa-btn-cat{border-color:rgba(74,222,128,.45)!important;color:#86efac!important}
@@ -12784,7 +12785,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
-      'NUEVO 22/12/2026 \u2014 Ficha de cotizaci\u00F3n: t\u00EDtulos y resumen de la IA en may\u00FAscula y en blanco; Veh\u00EDculo / Chasis / Pedido / Piezas juntos a la izquierda; sin la l\u00EDnea del anuncio (el dato sigue guardado en wa_hilos.origen_ad) ni el bot\u00F3n Pedir chasis; Reanalizar y Descartar como \u00EDconos arriba a la derecha (Descartar pregunta antes); bot\u00F3n WhatsApp corto. A la derecha: qu\u00E9 ofrecer primero (solo lo que pidi\u00F3), carrocer\u00EDa estimada por a\u00F1o (en a\u00F1os l\u00EDmite o sin a\u00F1o pide chasis) y mensaje listo con Editar / Enviar (pregunta antes de enviar).',
+      'NUEVO 22/12/2026 \u2014 Ficha de cotizaci\u00F3n: t\u00EDtulos y resumen de la IA en may\u00FAscula y en blanco; Veh\u00EDculo / Chasis / Pedido / Piezas juntos a la izquierda; sin la l\u00EDnea del anuncio (el dato sigue guardado en wa_hilos.origen_ad) ni el bot\u00F3n Pedir chasis; Reanalizar y Descartar como \u00EDconos arriba a la derecha (Descartar pregunta antes); bot\u00F3n WhatsApp corto. A la derecha, solo si pide pantalla, tablero o volante: carrocer\u00EDa estimada por a\u00F1o (316i/320i = Serie 3; en a\u00F1os l\u00EDmite o sin a\u00F1o queda como duda) y bot\u00F3n Enviar cat\u00E1logo de esa carrocer\u00EDa (pregunta antes; link en WA_CAT_LINK).',
       'NUEVO 18/12/2026 \u2014 Bot\u00F3n \uD83D\uDECD\uFE0F Cat\u00E1logo en la ficha de cada chat (reemplaza el bloque de coincidencias): abre un carrito para ese cliente con los productos del Cat\u00E1logo, sugeridos arriba seg\u00FAn veh\u00EDculo y piezas, filtro por modelo y buscador; cantidades y total. Copiar texto, o Enviar todo al chat (cada producto con foto + descripci\u00F3n + precio por wa-enviar, y al final el resumen con el total; marca presup_wa_en). Solo se env\u00EDa al tocar el bot\u00F3n y confirmar.',
       'NUEVO 18/12/2026 \u2014 Ficha de cotizaci\u00F3n y encabezado del chat compactos: nombre y n\u00FAmero en una sola l\u00EDnea, Veh\u00EDculo / Chasis / Pedido / Piezas en una fila de 4 columnas, letras y botones m\u00E1s chicos. Misma informaci\u00F3n, deja m\u00E1s lugar para leer el chat.',
       'NUEVO 18/12/2026 \u2014 Escritorio: la pantalla de WhatsApp queda fija al alto de la ventana (no scrollea toda la p\u00E1gina). La lista de conversaciones y el chat scrollean cada uno por su lado, la barra de escribir queda siempre pegada abajo y el panel del Asistente tiene alto m\u00E1ximo (30% de la pantalla) con su propio scroll. Celular sin cambios.',
@@ -22870,7 +22871,7 @@ function waFicha(h){
         + '<div><span class="wa-fi-lbl">CHASIS</span>'+chHtml+'</div>'
         + '<div><span class="wa-fi-lbl">PEDIDO</span>'+pedHtml+'</div>'
         + '<div><span class="wa-fi-lbl">PIEZAS PEDIDAS</span><b>'+(waPiezasTxt(h, o, v) ? esc(waPiezasTxt(h, o, v)) : '<span style="color:var(--t3);">Sin definir</span>')+'</b></div>'
-        + waFichaOfrecer(h, o, v, ch)
+        + waFichaCatalogo(h, o, v, ch)
       + '</div>'
       + (h.alerta ? '<div class="wa-ia-row" style="font-size:12px;color:var(--red);font-weight:700;">⚠ '+esc(h.alerta)+'</div>' : '')
       + waPanelExtrasSinBoton(h, o)
@@ -22892,7 +22893,7 @@ function waConfirmarDescartar(hiloId){
 function waCarroceria(v, ch){
   var mod = String(v.modelo||'').toUpperCase().replace(/\s+/g,' ').trim();
   if(/^[EFG]\d{2}$/.test(mod)) return {cod: mod, est:'dato', txt: mod};
-  var t = ' '+mod.replace(/SERIES/g,'SERIE').replace(/SERIE(\d)/g,'SERIE $1')+' ';
+  var t = ' '+mod.replace(/SERIES/g,'SERIE').replace(/SERIE(\d)/g,'SERIE $1').replace(/\b3[1-4]\d ?[ID]\b/g,' SERIE 3 ').replace(/\b5[2-5]\d ?[ID]\b/g,' SERIE 5 ')+' ';
   var rs = WCAR_RANGOS.filter(function(r){ return new RegExp('\\b'+r[1].replace(' ','\\s?')+'\\b').test(t); }).sort(function(a,b){ return a[2]-b[2]; });
   if(!rs.length) return null;
   var lista = rs.map(function(r){ return r[0]+' ('+r[2]+'–'+r[3]+')'; }).join(' o ');
@@ -22909,68 +22910,38 @@ function waCarroceria(v, ch){
   if(!r) return {est:'duda', txt: anio+': no coincide con '+lista+' · pedir chasis'};
   return {cod: r[0], est:'estimado', txt: 'Probable '+r[0]+' por el año '+anio+' · confirmar con chasis'};
 }
-var WA_FI_MSG = {};
-function waFichaOfrecer(h, o, v, ch){
-  var piezas = String(v.piezas||'').split(' · ').map(function(x){ return x.trim(); }).filter(function(x){ return x && x.indexOf('📷') < 0; });
-  if(!piezas.length) { WA_FI_MSG[h.id] = ''; return ''; }
+// Link del catálogo web por carrocería. {carroceria} se cambia por el código (F30, F16, E71…).
+// Vacío = el botón queda visible pero avisa que falta el link.
+var WA_CAT_LINK = '';
+function waCatLinkDe(cod){
+  if(!WA_CAT_LINK) return '';
+  return WA_CAT_LINK.indexOf('{carroceria}') >= 0 ? WA_CAT_LINK.split('{carroceria}').join(encodeURIComponent(cod)) : WA_CAT_LINK;
+}
+// 22/12/2026: a la derecha de la ficha, solo si pide algo que vendemos (pantalla, tablero/clúster, volante):
+// la carrocería y el botón para mandarle el catálogo de esa carrocería. Si no vendemos lo que pide, queda vacío.
+function waFichaCatalogo(h, o, v, ch){
+  if(!waCatCategorias(v.piezas).length) return '';
   var cb = waCarroceria(v, ch);
-  var vehTxt = [v.marca, v.modelo].filter(Boolean).join(' ') || 'vehículo';
-  var carHtml = '';
-  if(cb) carHtml = '<small class="wa-fi-car'+(cb.est==='estimado'||cb.est==='dato'?'':' duda')+'">CARROCERÍA: '+esc(cb.txt)+'</small>';
-  // Precios del Catálogo solo si la carrocería es una sola (dato del cliente o estimada por año); si no, primero pedir año/chasis
-  var cod = cb && cb.cod ? cb.cod : '';
-  var cats = piezas.map(function(p){ return {p:p, rx: waCatCategorias(p)[0] || null}; });
-  var ms = [];
-  try { ms = waCatMatches(h, o); } catch(e){}
-  if(cod) ms = ms.filter(function(m){ return waNorm(m.modelo).replace(/\s+/g,'').indexOf(waNorm(cod)) >= 0; });
-  var msg = '', tipo = '';
-  var faltaDato = !ch.ok && cb && (cb.est==='falta' || cb.est==='duda' || cb.est==='nuevo');
-  if(faltaDato){
-    tipo = 'pedir';
-    msg = (cb.est==='falta' ? '¿De qué año es su '+vehTxt+'? ' : '')
-      + 'Para pasarle el valor exacto de '+piezas.join(', ').toLowerCase()+', ¿me pasa el número de chasis o una foto de la cédula verde? 🤝';
-  } else {
-    tipo = 'ofrecer';
-    var lineas = cats.map(function(c){
-      var cs = c.rx ? ms.filter(function(x){ return c.rx.test(waNorm(x.p.nombre)) && x.p.precio_gs; }) : [];
-      // sin carrocería definida, solo se usa el precio si todas las coincidencias son del mismo modelo del Catálogo
-      var unModelo = cs.length && cs.every(function(x){ return x.modelo === cs[0].modelo; });
-      var m = cs.length && (cod || unModelo) ? cs[0] : null;
-      return m ? '• '+String(m.p.nombre).toUpperCase()+': '+waGsCorto(m.p.precio_gs) : '• '+c.p.toUpperCase();
-    });
-    var conPrecio = lineas.some(function(l){ return l.indexOf('Gs ') >= 0; });
-    if(conPrecio) lineas = lineas.map(function(l){ return l.indexOf('Gs ') >= 0 ? l : l+' (le confirmo el valor)'; });
-    var vehCod = vehTxt + (cb && cb.est==='estimado' ? ' ('+cb.cod+')' : '');
-    msg = (conPrecio ? 'Para su '+vehCod+' le paso los valores:\n' : 'Para su '+vehCod+', de lo que me pidió:\n') + lineas.join('\n')
-      + (conPrecio ? '' : '\n\nLe paso el valor en un momento.')
-      + (!ch.ok ? '\n\nPara confirmar la compatibilidad, ¿me pasa el número de chasis o una foto de la cédula verde?' : '');
-  }
-  WA_FI_MSG[h.id] = msg;
-  var ofrecer = piezas.length === 1 ? 'Ofrecé solo '+piezas[0]+', que es lo que pidió.' : 'Ofrecé '+piezas.join(' · ')+', que es lo que pidió. Nada más por ahora.';
+  if(!cb) return '';
+  var ok = cb.est==='estimado' || cb.est==='dato';
   return '<div class="wa-fi-ofr">'
-    + '<span class="wa-fi-lbl">'+(tipo==='pedir' ? 'PRIMERO: PEDIR AÑO O CHASIS' : 'OFRECER PRIMERO')+'</span>'
-    + '<b>'+esc(ofrecer)+'</b>'
-    + '<small>'+(piezas.length===1?'Cerrá esa pieza':'Cerrá eso')+' y recién después ofrecé lo demás, así no asusta un total alto.</small>'
-    + carHtml
-    + '<div class="wa-fi-msg" title="'+esc(msg)+'">“'+esc(msg.replace(/\n+/g,' '))+'”</div>'
-    + '<div class="wa-fi-ofr-btns">'
-      + '<button type="button" class="btn btn-ghost" onclick="waFichaUsar('+h.id+')" title="Pasa el mensaje al cuadro de escribir para cambiarlo antes de enviar">✏️ Editar</button>'
-      + '<button type="button" class="btn wa-btn-enviar" onclick="waFichaEnviar('+h.id+')" title="Manda este mensaje al cliente desde el sistema (te pregunta antes)">➤ Enviar</button>'
-    + '</div>'
+    + '<span class="wa-fi-lbl">CATÁLOGO</span>'
+    + '<small class="wa-fi-car'+(ok?'':' duda')+'">CARROCERÍA: '+esc(cb.txt)+'</small>'
+    + (ok ? '<div class="wa-fi-ofr-btns"><button type="button" class="btn wa-btn-enviar'+(WA_CAT_LINK?'':' sin-link')+'" onclick="waEnviarCatalogo('+h.id+',\''+esc(cb.cod)+'\')" title="'+(WA_CAT_LINK?'Manda al cliente el link del catálogo de '+esc(cb.cod)+' (te pregunta antes)':'Falta cargar el link del catálogo')+'">📚 Enviar catálogo '+esc(cb.cod)+'</button></div>' : '')
   + '</div>';
 }
-function waFichaUsar(hiloId){
-  var t = WA_FI_MSG[hiloId] || '', inp = document.getElementById('wa-input-txt'); if(!t || !inp) return;
-  inp.value = t; try { waAjustarAlto(inp); } catch(e){} inp.focus();
-}
-async function waFichaEnviar(hiloId){
-  var t = WA_FI_MSG[hiloId] || ''; if(!t) return;
+async function waEnviarCatalogo(hiloId, cod){
+  var link = waCatLinkDe(cod);
+  if(!link){ showToast('Falta cargar el link del catálogo web','error'); return; }
   var h = waHilos.find(function(x){return x.id===hiloId;}); if(!h) return;
-  if(!confirm('¿Mandar este mensaje a '+(h.nombre||h.nombre_perfil||h.wa_id)+'?\n\n'+t)) return;
+  var o = waVehPedido(h), v = waVehDatos(h, o);
+  var veh = [v.marca, v.modelo].filter(Boolean).join(' ');
+  var t = 'Le paso nuestro catálogo para su '+(veh ? veh+' ' : '')+cod+', con fotos y precios: '+link;
+  if(!confirm('¿Mandar el catálogo '+cod+' a '+(h.nombre||h.nombre_perfil||h.wa_id)+'?\n\n'+t)) return;
   try {
     await sbFetch('/functions/v1/wa-enviar','POST',{hilo_id: hiloId, texto: t, autor: currentUser ? currentUser.role : 'lucas'});
   } catch(e){ showToast('No se pudo enviar. Si pasaron más de 24 h desde su último mensaje, usá el botón WhatsApp','error'); return; }
-  showToast('✅ Mensaje enviado','success');
+  showToast('✅ Catálogo enviado','success');
   try {
     await waCargarMensajes(hiloId); await waCargar(true);
     h = waHilos.find(function(x){return x.id===hiloId;});
