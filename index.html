@@ -1870,6 +1870,8 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 .wa-msg.saliente{align-self:flex-end;background:#0b5b3f;color:#e8f5ee;border-bottom-right-radius:3px;}
 .wa-msg.ia{background:#1a3a5c;}
 .wa-msg-meta{font-size:9.5px;opacity:.55;margin-top:4px;text-align:right;}
+/* 22/12/2026: separador de día entre mensajes (HOY, AYER, LUNES, 15/12/2026), como en la app de WhatsApp */
+.wa-dia{align-self:center;margin:8px 0 4px;padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid var(--brd);color:var(--t2);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
 .wa-chat-input{display:flex;gap:9px;padding:13px 16px;padding-bottom:calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--brd);background:rgba(255,255,255,.02);}
 .wa-chat-input input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:20px;padding:10px 16px;color:var(--t1);font-size:13.5px;outline:none;}
 .wa-empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px;flex-direction:column;gap:10px;}
@@ -23837,6 +23839,26 @@ function waCerrarImagen(){
   document.removeEventListener('keydown', waVisorTecla);
 }
 
+// 22/12/2026: separadores de día en el chat, en hora de Asunción.
+// waDiaClave da 'aaaa-mm-dd' del día del mensaje en Paraguay; waDiaEtiqueta lo convierte
+// en HOY, AYER, el nombre del día (últimos 7 días) o la fecha dd/mm/aaaa.
+var WA_DIAS_SEMANA = ['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'];
+function waDiaClave(d){
+  if(!(d instanceof Date) || isNaN(d.getTime())) return '';
+  try { return d.toLocaleDateString('en-CA',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}); }
+  catch(e){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+}
+function waDiaEtiqueta(clave, hoyClave){
+  var p = clave.split('-'), h = hoyClave.split('-');
+  var fecha = Date.UTC(+p[0], +p[1]-1, +p[2]);
+  var hoy = Date.UTC(+h[0], +h[1]-1, +h[2]);
+  var dias = Math.round((hoy - fecha) / 86400000);
+  if(dias === 0) return 'HOY';
+  if(dias === 1) return 'AYER';
+  if(dias > 1 && dias < 7) return WA_DIAS_SEMANA[new Date(fecha).getUTCDay()];
+  return p[2]+'/'+p[1]+'/'+p[0];
+}
+
 function waPintarMensajes(hiloId){
   var body = document.getElementById('wa-chat-body'); if(!body) return;
   var msgs = waMsgsCache[hiloId] || [];
@@ -23844,11 +23866,19 @@ function waPintarMensajes(hiloId){
     body.innerHTML = '<div style="text-align:center;color:var(--t3);font-size:12px;">Sin mensajes todavía.</div>';
     return;
   }
+  var hoyClave = waDiaClave(new Date());
+  var diaPrevio = null;
   body.innerHTML = msgs.map(function(m){
+    var clave = waDiaClave(new Date(m.creado_en));
+    var sep = '';
+    if(clave && clave !== diaPrevio){
+      sep = '<div class="wa-dia">'+waDiaEtiqueta(clave, hoyClave)+'</div>';
+      diaPrevio = clave;
+    }
     var esIa = m.autor === 'ia';
     var hora = new Date(m.creado_en).toLocaleTimeString('es-PY',{hour:'2-digit',minute:'2-digit'});
     var autorTag = m.direccion==='saliente' ? (esIa?'IA':(m.autor||'').toUpperCase())+' · ' : '';
-    return '<div class="wa-msg '+m.direccion+(esIa?' ia':'')+(m.tipo&&m.tipo!=='texto'?' con-media':'')+'">'+waCuerpoMensaje(m)
+    return sep + '<div class="wa-msg '+m.direccion+(esIa?' ia':'')+(m.tipo&&m.tipo!=='texto'?' con-media':'')+'">'+waCuerpoMensaje(m)
       +'<div class="wa-msg-meta">'+autorTag+hora+'</div></div>';
   }).join('');
   body.scrollTop = body.scrollHeight;
