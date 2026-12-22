@@ -1871,6 +1871,8 @@ body:has(.ah-nav.abajo) #cr-fab{bottom:calc(74px + env(safe-area-inset-bottom));
 .wa-msg.ia{background:#1a3a5c;}
 .wa-msg-meta{font-size:9.5px;opacity:.55;margin-top:4px;text-align:right;}
 /* 22/12/2026: separador de día entre mensajes (HOY, AYER, LUNES, 15/12/2026), como en la app de WhatsApp */
+.wa-ant-btn{align-self:center;margin:2px 0 6px;padding:6px 14px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--brd);color:var(--t2);font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;}
+.wa-ant-btn:disabled{opacity:.6;cursor:default;}
 .wa-dia{align-self:center;margin:8px 0 4px;padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid var(--brd);color:var(--t2);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
 .wa-chat-input{display:flex;gap:9px;padding:13px 16px;padding-bottom:calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--brd);background:rgba(255,255,255,.02);}
 .wa-chat-input input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--brd);border-radius:20px;padding:10px 16px;color:var(--t1);font-size:13.5px;outline:none;}
@@ -23776,11 +23778,62 @@ function waVolverLista(){
   }, {passive:true});
 })();
 
+// 22/12/2026: el chat trae siempre los 200 mensajes MÁS NUEVOS (antes traía los 200 más viejos
+// y en una conversación larga no aparecían los últimos). Los anteriores se cargan al subir
+// hasta arriba del chat o con el botón "CARGAR MENSAJES ANTERIORES".
+// La actualización cada 8 s suma lo nuevo sin perder lo anterior ya cargado y sin mover
+// la vista si estás leyendo más arriba.
+var WA_MSGS_PAGINA = 200;
+var waMsgsHayAnteriores = {};
+var waMsgsCargandoAnt = {};
+function waMsgsUnir(viejos, nuevos){
+  var porId = {}, lista = [];
+  (viejos||[]).concat(nuevos||[]).forEach(function(m){
+    var k = m.id != null ? String(m.id) : (m.creado_en+'|'+m.direccion+'|'+(m.texto||''));
+    if(!(k in porId)) lista.push(k);
+    porId[k] = m;
+  });
+  return lista.map(function(k){ return porId[k]; }).sort(function(a,b){
+    var ta = new Date(a.creado_en).getTime(), tb = new Date(b.creado_en).getTime();
+    if(ta !== tb) return ta - tb;
+    return (Number(a.id)||0) - (Number(b.id)||0);
+  });
+}
 async function waCargarMensajes(hiloId){
-  var msgs = [];
-  try { msgs = await sbFetch('/rest/v1/wa_msgs?hilo_id=eq.'+hiloId+'&order=creado_en.asc&limit=200') || []; } catch(e){}
-  waMsgsCache[hiloId] = msgs;
+  var nuevos;
+  try { nuevos = await sbFetch('/rest/v1/wa_msgs?hilo_id=eq.'+hiloId+'&order=creado_en.desc&limit='+WA_MSGS_PAGINA) || []; }
+  catch(e){ nuevos = null; }
+  if(nuevos === null){ if(!waMsgsCache[hiloId]) waMsgsCache[hiloId] = []; waPintarMensajes(hiloId); return; }
+  nuevos.reverse();
+  var previo = waMsgsCache[hiloId];
+  waMsgsCache[hiloId] = previo && previo.length ? waMsgsUnir(previo, nuevos) : nuevos;
+  if(!(hiloId in waMsgsHayAnteriores)) waMsgsHayAnteriores[hiloId] = nuevos.length >= WA_MSGS_PAGINA;
   waPintarMensajes(hiloId);
+}
+async function waCargarAnteriores(hiloId){
+  if(waMsgsCargandoAnt[hiloId] || !waMsgsHayAnteriores[hiloId]) return;
+  var actuales = waMsgsCache[hiloId] || [];
+  if(!actuales.length) return;
+  waMsgsCargandoAnt[hiloId] = true;
+  var btn = document.getElementById('wa-ant-btn'); if(btn){ btn.disabled = true; btn.textContent = 'CARGANDO...'; }
+  try {
+    var desde = encodeURIComponent(actuales[0].creado_en);
+    var viejos = await sbFetch('/rest/v1/wa_msgs?hilo_id=eq.'+hiloId+'&creado_en=lte.'+desde+'&order=creado_en.desc&limit='+WA_MSGS_PAGINA) || [];
+    actuales = waMsgsCache[hiloId] || actuales;
+    var antes = actuales.length;
+    waMsgsCache[hiloId] = waMsgsUnir(viejos.reverse(), actuales);
+    var agregados = waMsgsCache[hiloId].length - antes;
+    waMsgsHayAnteriores[hiloId] = viejos.length >= WA_MSGS_PAGINA && agregados > 0;
+    var body = String(waHiloActivo) === String(hiloId) ? document.getElementById('wa-chat-body') : null;
+    var altoAntes = body ? body.scrollHeight : 0, arribaAntes = body ? body.scrollTop : 0;
+    waMsgsCargandoAnt[hiloId] = false;
+    waPintarMensajes(hiloId, {mantener: true});
+    if(body && document.getElementById('wa-chat-body') === body) body.scrollTop = arribaAntes + (body.scrollHeight - altoAntes);
+  } catch(e){
+    waMsgsCargandoAnt[hiloId] = false;
+    if(btn){ btn.disabled = false; btn.textContent = 'CARGAR MENSAJES ANTERIORES'; }
+    showToast('No se pudieron cargar los mensajes anteriores','error');
+  }
 }
 
 function waCuerpoMensaje(m){
@@ -23859,16 +23912,27 @@ function waDiaEtiqueta(clave, hoyClave){
   return p[2]+'/'+p[1]+'/'+p[0];
 }
 
-function waPintarMensajes(hiloId){
+function waPintarMensajes(hiloId, opc){
   var body = document.getElementById('wa-chat-body'); if(!body) return;
+  if(waHiloActivo != null && String(waHiloActivo) !== String(hiloId)) return;
   var msgs = waMsgsCache[hiloId] || [];
   if(!msgs.length){
     body.innerHTML = '<div style="text-align:center;color:var(--t3);font-size:12px;">Sin mensajes todavía.</div>';
     return;
   }
   var hoyClave = waDiaClave(new Date());
+  var hayAnt = !!waMsgsHayAnteriores[hiloId];
+  // Si no cambió nada desde la última vez, no se vuelve a dibujar (así no se corta un audio
+  // que estás escuchando ni salta la vista cada 8 segundos).
+  var firma = hoyClave+'|'+hayAnt+'|'+JSON.stringify(msgs);
+  if(body._waFirma === firma && !(opc && opc.forzar)) return;
+  var estabaAbajo = !body._waFirma || (body.scrollHeight - body.scrollTop - body.clientHeight) < 80;
+  var arriba = body.scrollTop;
+  body._waFirma = firma;
+  body.onscroll = function(){ if(body.scrollTop < 60 && waMsgsHayAnteriores[hiloId]) waCargarAnteriores(hiloId); };
   var diaPrevio = null;
-  body.innerHTML = msgs.map(function(m){
+  body.innerHTML = (hayAnt ? '<button type="button" id="wa-ant-btn" class="wa-ant-btn" onclick="waCargarAnteriores('+hiloId+')">CARGAR MENSAJES ANTERIORES</button>' : '')
+  + msgs.map(function(m){
     var clave = waDiaClave(new Date(m.creado_en));
     var sep = '';
     if(clave && clave !== diaPrevio){
@@ -23881,7 +23945,8 @@ function waPintarMensajes(hiloId){
     return sep + '<div class="wa-msg '+m.direccion+(esIa?' ia':'')+(m.tipo&&m.tipo!=='texto'?' con-media':'')+'">'+waCuerpoMensaje(m)
       +'<div class="wa-msg-meta">'+autorTag+hora+'</div></div>';
   }).join('');
-  body.scrollTop = body.scrollHeight;
+  if(opc && opc.mantener) return;
+  body.scrollTop = estabaAbajo ? body.scrollHeight : arriba;
 }
 
 function waTeclaInput(e, hiloId){
