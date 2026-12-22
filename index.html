@@ -2197,6 +2197,11 @@ body.role-operador .stat-notif, body.role-ventas .stat-notif{display:block;}
           <input id="fo-pT" placeholder="Nuevo pendiente" aria-label="Nuevo pendiente" required>
           <select id="fo-pQ" aria-label="Responsable"><option>Lucas</option><option>Joaquín</option><option>Claude</option></select>
           <button class="btn btn-primary">Agregar</button>
+          <button type="button" class="fo-link" id="fo-pMsgBtn" aria-expanded="false">+ Con mensaje listo</button>
+          <div class="fo-msgf" id="fo-pMsgF" hidden>
+            <textarea id="fo-pMsg" placeholder="Mensaje listo para mandar (ej: Buenos días, tío. Te paso el presupuesto…)" aria-label="Mensaje listo"></textarea>
+            <div class="fo-msgf-r"><input id="fo-pPara" placeholder="Para (ej: tío Santi)" aria-label="Para quién"><input id="fo-pTel" inputmode="tel" placeholder="WhatsApp (opcional, ej 0981 123456)" aria-label="Número de WhatsApp"></div>
+          </div>
         </form>
         <div id="fo-pGroups"></div>
         <details class="fo-done" id="fo-pDone" hidden><summary id="fo-pDoneS"></summary><ul class="fo-rows" id="fo-pDoneL"></ul></details>
@@ -25121,6 +25126,20 @@ body, body *:not([class^="cx-"]):not(code):not(pre){font-family:'Inter',system-u
 .fo-done summary{cursor:pointer;color:var(--t3);font-size:13px;padding:8px}
 .fo-estado{color:var(--t3);font-size:12px;margin:0}
 .fo-tip{grid-column:2;margin-top:10px;font-size:13px;color:var(--t2);background:var(--bg3);border-radius:10px;padding:10px 12px}
+.fo-msg{margin-top:8px;background:var(--bg3);border:1px solid var(--brd);border-left:3px solid var(--green);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.fo-msg .fo-msg-k{font-size:12px;font-weight:600;color:var(--green)}
+.fo-msg .fo-msg-t{margin:0;font:14px/1.45 Inter,sans-serif;color:var(--t1);white-space:pre-wrap;overflow-wrap:anywhere;max-height:13em;overflow:auto}
+.fo-msg .fo-ops{gap:6px}
+.fo-wa{display:inline-flex;align-items:center;gap:6px;background:#1f9d55;color:#fff!important;border:0;font:600 13px Inter,sans-serif;padding:8px 13px;border-radius:9px;cursor:pointer;text-decoration:none;min-height:36px}
+.fo-wa:hover{filter:brightness(1.1)}
+.fo-ya{background:var(--greeng,rgba(34,197,94,.15));color:var(--green);border:1px solid var(--green);font:600 13px Inter,sans-serif;padding:8px 13px;border-radius:9px;cursor:pointer;min-height:36px}
+.fo-msgf{flex:1 1 100%;display:grid;gap:8px}
+.fo-msgf textarea{min-height:110px}
+.fo-msgf-r{display:flex;gap:8px;flex-wrap:wrap}
+.fo-msgf-r input{flex:1 1 200px}
+.fo-msged{margin-top:8px;display:grid;gap:8px}
+.fo-msged textarea{min-height:130px}
+.fo-foco .fo-msgbox{grid-column:2}
 @media(max-width:820px){.fo-foco{padding:18px}.fo-foco h2{font-size:19px}.fo-racha{width:100%}}
 </style>
 <script>
@@ -25136,7 +25155,27 @@ const PLATA=['plata','comprar'];
 const QUIENES=['Lucas','Joaquín','Claude'];
 const ini=q=>q==='Claude'?'C':(q||'?')[0];
 const av=q=>'<span class="fo-av '+(q==='Claude'?'C':'')+'" title="'+esc(q)+'">'+esc(ini(q))+'</span>';
-let metas=[],pend=[],prob=[],dias={},extra=false,listo=false,vista='hoy',abiertoR=new Set(),addPaso=null,cargando=false;
+let metas=[],pend=[],prob=[],dias={},extra=false,listo=false,vista='hoy',abiertoR=new Set(),addPaso=null,cargando=false,editMsg=null,mandado=new Set();
+/* ── mensajes listos: la app nunca manda nada sola; solo copia o abre WhatsApp con el texto puesto ── */
+function telWA(t){let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='595'+d.slice(1);else if(d.length===9&&d[0]==='9')d='595'+d;return d}
+function urlWA(p){const tx=encodeURIComponent(p.d.msg||''),n=telWA(p.d.tel);return n?'https://wa.me/'+n+'?text='+tx:'https://api.whatsapp.com/send?text='+tx}
+async function copiarTxt(t){
+  try{await navigator.clipboard.writeText(t)}
+  catch(_){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{document.execCommand('copy')}catch(__){}a.remove()}
+  try{showToast('Mensaje copiado','success')}catch(_){}
+}
+function msgHTML(p,donde){
+  const id=esc(p.id),d=p.d;
+  if(editMsg===p.id&&donde==='pend')return '<form class="fo-msged" data-msg="'+id+'"><textarea aria-label="Mensaje listo" placeholder="Mensaje listo para mandar">'+esc(d.msg||'')+'</textarea><div class="fo-msgf-r"><input name="para" placeholder="Para (ej: tío Santi)" aria-label="Para quién" value="'+esc(d.para||'')+'"><input name="tel" inputmode="tel" placeholder="WhatsApp (opcional, ej 0981 123456)" aria-label="Número de WhatsApp" value="'+esc(d.tel||'')+'"></div><div class="fo-ops"><button class="btn btn-primary">Guardar mensaje</button><button type="button" class="btn btn-ghost" data-msgcancel="1">Cancelar</button>'+(d.msg?'<button type="button" class="fo-link" data-msgquitar="'+id+'">Quitar mensaje</button>':'')+'</div></form>';
+  if(!d.msg)return '';
+  const para=d.para?'Para '+d.para:'Mensaje listo';
+  const sinNum=!telWA(d.tel);
+  return '<div class="fo-msg"><span class="fo-msg-k">💬 '+esc(para)+(sinNum?' · elegís el chat en WhatsApp':'')+'</span><p class="fo-msg-t">'+esc(d.msg)+'</p><div class="fo-ops">'
+    +'<a class="fo-wa" href="'+esc(urlWA(p))+'" target="_blank" rel="noopener" data-wa="'+id+'">Abrir en WhatsApp</a>'
+    +'<button type="button" class="fo-dec" data-copy="'+id+'">Copiar</button>'
+    +(mandado.has(p.id)&&!d.hecho?'<button type="button" class="fo-ya" data-ya="'+id+'">Ya lo mandé ✓</button>':'')
+    +'<button type="button" class="fo-link" data-msgedit="'+id+'">Editar</button></div></div>';
+}
 const esLucas=()=>typeof currentUser!=='undefined'&&!!currentUser&&(currentUser.role==='admin'||currentUser.role==='finanzas'); // Lucas y Beatriz
 const hace=iso=>{if(!iso)return'';const d=Math.floor((Date.now()-new Date(iso).getTime())/864e5);return d<=0?'hoy':d===1?'ayer':'hace '+d+' días'};
 const estP=r=>r.d.estado||'abierto';
@@ -25198,7 +25237,7 @@ function marcarDia(item){
 function boton(txt,cls,fn){const b=document.createElement('button');b.type='button';b.textContent=txt;b.className=cls;b.onclick=fn;return b}
 function pintarHoy(){
   const {dia,item,C}=actual(),O=$('fo-focoOps'),chk=$('fo-focoChk');
-  O.replaceChildren();$('fo-foco').classList.remove('ok');$('fo-foco').querySelector('.fo-tip')?.remove();
+  O.replaceChildren();$('fo-foco').classList.remove('ok');$('fo-foco').querySelectorAll('.fo-tip,.fo-msgbox').forEach(x=>x.remove());
   const s=new Date().toLocaleDateString('es-PY',{weekday:'long',day:'numeric',month:'long'});$('fo-fecha').textContent=s[0].toUpperCase()+s.slice(1);
   if(dia&&dia.hecha&&!extra){
     $('fo-foco').classList.add('ok');chk.hidden=false;chk.checked=true;chk.disabled=true;
@@ -25212,6 +25251,8 @@ function pintarHoy(){
     $('fo-focoK').textContent=extra?'Una más, si te da':'Lo más importante de hoy';
     $('fo-focoT').textContent=item.t;
     $('fo-focoM').textContent=item.sub+(item.min?' · unos '+item.min+' min':'');
+    const pf=item.tipo==='pendiente'&&pend.find(x=>x.id===item.id);
+    if(pf&&pf.d.msg){const w=document.createElement('div');w.className='fo-msgbox';w.innerHTML=msgHTML(pf,'hoy');$('fo-foco').append(w)}
     if(item.tipo==='problema')Object.entries(DEC).forEach(([k,v])=>O.append(boton(v,'fo-dec',()=>decidir(item.id,k))));
     if(C.length>1)O.append(boton('Elegir otra','fo-link',()=>cambiar(item,C)));
     O.append(boton('Me trabé','fo-link',()=>{
@@ -25228,8 +25269,11 @@ function pintarHoy(){
     ?'<li class="fo-row"><span class="fo-dot"></span><span class="fo-t"><b>'+esc(c.t)+'</b><small>'+esc(c.sub)+'</small></span><button type="button" class="fo-link" data-abrir="'+esc(c.id)+'">Decidir</button></li>'
     :'<li class="fo-row"><input type="checkbox" class="fo-chk" data-hoy="'+esc(c.tipo)+'|'+esc(c.id)+'|'+(c.i??'')+'" aria-label="Hecho: '+esc(c.t)+'"><span class="fo-t"><b>'+esc(c.t)+'</b>'+(c.tipo==='paso'?'<small>'+esc(c.sub)+'</small>':'')+'</span></li>';
   let h='';
+  const ml=pend.filter(p=>!p.d.hecho&&p.d.msg&&!(foco&&foco.tipo==='pendiente'&&foco.id===p.id)).sort((a,b)=>(a.d.creado||'').localeCompare(b.d.creado||''));
+  if(ml.length)h+='<p class="fo-lbl">Mensajes listos para enviar · '+ml.length+'</p><ul class="fo-rows">'+ml.map(p=>'<li class="fo-row"><input type="checkbox" class="fo-chk" data-hoy="pendiente|'+esc(p.id)+'|" aria-label="Hecho: '+esc(p.d.t)+'"><span class="fo-t"><b>'+esc(p.d.t)+'</b>'+msgHTML(p,'hoy')+'</span></li>').join('')+'</ul>';
   if(pr.length)h+='<p class="fo-lbl">Problemas por decidir</p><ul class="fo-rows">'+pr.map(fila).join('')+'</ul>';
-  if(pe.length)h+='<p class="fo-lbl">Tus pendientes</p><ul class="fo-rows">'+pe.slice(0,8).map(fila).join('')+'</ul>';
+  const pe2=pe.filter(c=>!ml.some(p=>p.id===c.id));
+  if(pe2.length)h+='<p class="fo-lbl">Tus pendientes</p><ul class="fo-rows">'+pe2.slice(0,8).map(fila).join('')+'</ul>';
   if(pa.length)h+='<p class="fo-lbl">Próximos pasos de tus objetivos</p><ul class="fo-rows">'+pa.map(fila).join('')+'</ul>';
   $('fo-resto').innerHTML=h;
 }
@@ -25274,7 +25318,9 @@ function pintarProb(){
 }
 
 /* ── pendientes ── */
-const pendRow=p=>'<li class="fo-row '+(p.d.hecho?'ok':'')+'"><input type="checkbox" class="fo-chk" data-p="'+esc(p.id)+'" '+(p.d.hecho?'checked':'')+' aria-label="Hecho: '+esc(p.d.t)+'"><span class="fo-t"><b>'+esc(p.d.t)+'</b>'+(p.d.problema?'<small>Seguimiento de un problema</small>':'')+'</span><button type="button" class="fo-del" data-del="'+esc(p.id)+'" aria-label="Borrar: '+esc(p.d.t)+'">Borrar</button></li>';
+const pendRow=p=>'<li class="fo-row '+(p.d.hecho?'ok':'')+'"><input type="checkbox" class="fo-chk" data-p="'+esc(p.id)+'" '+(p.d.hecho?'checked':'')+' aria-label="Hecho: '+esc(p.d.t)+'"><span class="fo-t"><b>'+esc(p.d.t)+'</b>'+(p.d.problema?'<small>Seguimiento de un problema</small>':'')
+  +(p.d.hecho?(p.d.msg?'<small>Tenía mensaje listo</small>':''):msgHTML(p,'pend')+(!p.d.msg&&editMsg!==p.id?'<button type="button" class="fo-link" style="padding:4px 0" data-msgedit="'+esc(p.id)+'">+ Mensaje listo</button>':''))
+  +'</span><button type="button" class="fo-del" data-del="'+esc(p.id)+'" aria-label="Borrar: '+esc(p.d.t)+'">Borrar</button></li>';
 function pintarPend(){
   const ab=pend.filter(p=>!p.d.hecho).sort((a,b)=>(a.d.creado||'').localeCompare(b.d.creado||''));
   const he=pend.filter(p=>p.d.hecho).sort((a,b)=>(b.d.fecha||'').localeCompare(a.d.fecha||''));
@@ -25324,7 +25370,15 @@ function render(){if(!listo)return;numeros();pintarHoy();pintarProb();pintarPend
 /* ── eventos (todo dentro de #page-metas) ── */
 const P=$('page-metas');if(!P)return;
 P.addEventListener('click',e=>{
+  const w=e.target.closest('a[data-wa]');
+  if(w){mandado.add(w.dataset.wa);setTimeout(render,400);return}
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.copy){const p=pend.find(x=>x.id===b.dataset.copy);if(p){copiarTxt(p.d.msg||'');mandado.add(p.id);render()}return}
+  if(b.dataset.msgedit){editMsg=b.dataset.msgedit;ir('pendientes');pintarPend();const ta=P.querySelector('form[data-msg] textarea');if(ta){ta.focus();ta.scrollIntoView?.({block:'center'})}return}
+  if(b.dataset.msgcancel){editMsg=null;pintarPend();return}
+  if(b.dataset.msgquitar){const p=pend.find(x=>x.id===b.dataset.msgquitar);if(!p)return;const d=copia(p.d);delete d.msg;delete d.para;delete d.tel;p.d=d;editMsg=null;render();guardar(T.pend,p.id,d);return}
+  if(b.dataset.ya){const p=pend.find(x=>x.id===b.dataset.ya);if(!p)return;const era=esHoy({tipo:'pendiente',id:p.id});p.d=Object.assign(copia(p.d),{hecho:true,fecha:hoyS(),enviado:new Date().toISOString()});mandado.delete(p.id);guardar(T.pend,p.id,p.d);if(era)marcarDia({tipo:'pendiente',id:p.id,t:p.d.t});render();return}
+  if(b.id==='fo-pMsgBtn'){const f=$('fo-pMsgF');f.hidden=!f.hidden;b.setAttribute('aria-expanded',!f.hidden);b.textContent=f.hidden?'+ Con mensaje listo':'− Sin mensaje';if(!f.hidden)$('fo-pMsg').focus();return}
   if(b.dataset.fv)ir(b.dataset.fv);
   else if(b.dataset.abrir){abiertoR.add(b.dataset.abrir);pintarProb();ir('problemas')}
   else if(b.dataset.tog){const id=b.dataset.tog;abiertoR.has(id)?abiertoR.delete(id):abiertoR.add(id);pintarProb()}
@@ -25349,7 +25403,11 @@ P.addEventListener('change',e=>{
 });
 P.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='fo-pForm'){const t=$('fo-pT').value.trim();if(!t)return;const id='p'+Date.now(),d={t,quien:$('fo-pQ').value,hecho:false,creado:new Date().toISOString()};pend.push({id,d});$('fo-pT').value='';render();guardar(T.pend,id,d)}
+  if(f.id==='fo-pForm'){const t=$('fo-pT').value.trim();if(!t)return;const id='p'+Date.now(),d={t,quien:$('fo-pQ').value,hecho:false,creado:new Date().toISOString()};
+    const mg=$('fo-pMsgF').hidden?'':$('fo-pMsg').value.trim();if(mg){d.msg=mg;const pa=$('fo-pPara').value.trim(),te=$('fo-pTel').value.trim();if(pa)d.para=pa;if(te)d.tel=te}
+    pend.push({id,d});$('fo-pT').value='';$('fo-pMsg').value='';$('fo-pPara').value='';$('fo-pTel').value='';$('fo-pMsgF').hidden=true;$('fo-pMsgBtn').textContent='+ Con mensaje listo';$('fo-pMsgBtn').setAttribute('aria-expanded','false');render();guardar(T.pend,id,d)}
+  else if(f.dataset.msg){const p=pend.find(x=>x.id===f.dataset.msg);if(!p)return;const d=copia(p.d),mg=f.querySelector('textarea').value.trim(),pa=f.querySelector('[name=para]').value.trim(),te=f.querySelector('[name=tel]').value.trim();
+    if(mg)d.msg=mg;else delete d.msg;if(pa&&mg)d.para=pa;else delete d.para;if(te&&mg)d.tel=te;else delete d.tel;p.d=d;editMsg=null;render();guardar(T.pend,p.id,d)}
   else if(f.id==='fo-rForm'){const t=$('fo-rT').value.trim();if(!t)return;const id='r'+Date.now(),d={titulo:t,cliente:$('fo-rC').value.trim(),detalle:$('fo-rD').value.trim(),origen:'manual',estado:'abierto',creado:new Date().toISOString()};prob.push({id,d});$('fo-rT').value='';$('fo-rC').value='';$('fo-rD').value='';f.hidden=true;render();guardar(T.prob,id,d)}
   else if(f.id==='fo-mForm'){const t=$('fo-mT').value.trim();if(!t)return;const id='m'+Date.now(),d={titulo:t,porque:$('fo-mW').value.trim(),prioridad:metas.length+1,estado:'activa',pasos:[{t:'Partir este objetivo en pasos',quien:'Claude',hecho:false}]};metas.push({id,d});$('fo-mT').value='';$('fo-mW').value='';f.hidden=true;render();guardar(T.obj,id,d)}
   else if(f.dataset.m){const inp=f.querySelector('input'),t=inp.value.trim();if(!t)return;const m=metas.find(x=>x.id===f.dataset.m);if(!m)return;const d=copia(m.d);(d.pasos=d.pasos||[]).push({t,quien:f.querySelector('select').value,hecho:false});if(d.estado==='hecha')d.estado='activa';m.d=d;render();$('fo-np-'+m.id)?.focus();guardar(T.obj,m.id,d)}
