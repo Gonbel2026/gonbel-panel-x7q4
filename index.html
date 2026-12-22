@@ -12789,6 +12789,7 @@ const MS_FASES = [
       'Token de la p\u00E1gina regenerado el 3/10/2026 (vale hasta el 2/12, se renueva solo). Ahora WhatsApp tiene su propio token y ya no pisa el de Instagram'
     ]},
     {i:'\uD83E\uDD16', n:'WhatsApp con IA', e:'parcial', p:85, d:[
+      'NUEVO 22/12/2026 \u2014 Bot\u00F3n Enviar cat\u00E1logo conectado a la tienda web: manda el link que abre el cat\u00E1logo ya filtrado por la carrocer\u00EDa del cliente (?auto=F30). Touring, GT, Coup\u00E9, Cabrio y versiones M quedan como duda (no se estiman como el sed\u00E1n), y un chasis escrito sin productos en el cat\u00E1logo tampoco muestra el bot\u00F3n.',
       'NUEVO 22/12/2026 \u2014 Ficha de cotizaci\u00F3n: t\u00EDtulos y resumen de la IA en may\u00FAscula y en blanco; Veh\u00EDculo / Chasis / Pedido / Piezas juntos a la izquierda; sin la l\u00EDnea del anuncio (el dato sigue guardado en wa_hilos.origen_ad) ni el bot\u00F3n Pedir chasis; Reanalizar y Descartar como \u00EDconos arriba a la derecha (Descartar pregunta antes); bot\u00F3n WhatsApp corto. A la derecha, solo si pide pantalla, tablero o volante: carrocer\u00EDa estimada por a\u00F1o (316i/320i = Serie 3; en a\u00F1os l\u00EDmite o sin a\u00F1o queda como duda) y bot\u00F3n Enviar cat\u00E1logo de esa carrocer\u00EDa (pregunta antes; link en WA_CAT_LINK).',
       'NUEVO 18/12/2026 \u2014 Bot\u00F3n \uD83D\uDECD\uFE0F Cat\u00E1logo en la ficha de cada chat (reemplaza el bloque de coincidencias): abre un carrito para ese cliente con los productos del Cat\u00E1logo, sugeridos arriba seg\u00FAn veh\u00EDculo y piezas, filtro por modelo y buscador; cantidades y total. Copiar texto, o Enviar todo al chat (cada producto con foto + descripci\u00F3n + precio por wa-enviar, y al final el resumen con el total; marca presup_wa_en). Solo se env\u00EDa al tocar el bot\u00F3n y confirmar.',
       'NUEVO 18/12/2026 \u2014 Ficha de cotizaci\u00F3n y encabezado del chat compactos: nombre y n\u00FAmero en una sola l\u00EDnea, Veh\u00EDculo / Chasis / Pedido / Piezas en una fila de 4 columnas, letras y botones m\u00E1s chicos. Misma informaci\u00F3n, deja m\u00E1s lugar para leer el chat.',
@@ -22896,7 +22897,14 @@ function waConfirmarDescartar(hiloId){
 // Carrocería estimada por modelo + año (WCAR_RANGOS). Nunca confirma: en los años límite o sin año, lo dice como duda.
 function waCarroceria(v, ch){
   var mod = String(v.modelo||'').toUpperCase().replace(/\s+/g,' ').trim();
-  if(/^[EFG]\d{2}$/.test(mod)) return {cod: mod, est:'dato', txt: mod};
+  // 22/12/2026: Touring, GT, Coupé, Cabrio y versiones M no se estiman como el sedán (el catálogo es del sedán F30/F10…).
+  var extra = mod+' '+String(v.motor_version||'').toUpperCase();
+  if(/\b(TOURING|GRAN TURISMO|GT|CABRIO|CABRIOLET|CONVERTIBLE|COUP[EÉ]|COMPACT|COMPETITION)\b|\bM ?[2-8]\b|\bM\d{3} ?[ID]?\b|\bX[3-6] ?M\b/.test(extra))
+    return {est:'duda', txt: 'Touring, GT, Coupé, Cabrio o versión M: no es el sedán del catálogo · confirmar con chasis'};
+  if(/^[EFG]\d{2}$/.test(mod)){
+    if(!WCAR_RANGOS.some(function(r){ return r[0]===mod; })) return {est:'duda', txt: mod+': todavía no hay productos de este chasis en el catálogo'};
+    return {cod: mod, est:'dato', txt: mod};
+  }
   var t = ' '+mod.replace(/SERIES/g,'SERIE').replace(/SERIE(\d)/g,'SERIE $1').replace(/\b3[1-4]\d ?[ID]\b/g,' SERIE 3 ').replace(/\b5[2-5]\d ?[ID]\b/g,' SERIE 5 ')+' ';
   var rs = WCAR_RANGOS.filter(function(r){ return new RegExp('\\b'+r[1].replace(' ','\\s?')+'\\b').test(t); }).sort(function(a,b){ return a[2]-b[2]; });
   if(!rs.length) return null;
@@ -22916,7 +22924,7 @@ function waCarroceria(v, ch){
 }
 // Link del catálogo web por carrocería. {carroceria} se cambia por el código (F30, F16, E71…).
 // Vacío = el botón queda visible pero avisa que falta el link.
-var WA_CAT_LINK = '';
+var WA_CAT_LINK = 'https://proud-dream-e71f.gonbel-imp.workers.dev/?auto={carroceria}';
 function waCatLinkDe(cod){
   if(!WA_CAT_LINK) return '';
   return WA_CAT_LINK.indexOf('{carroceria}') >= 0 ? WA_CAT_LINK.split('{carroceria}').join(encodeURIComponent(cod)) : WA_CAT_LINK;
